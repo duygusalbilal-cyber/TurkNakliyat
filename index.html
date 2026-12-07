@@ -102,7 +102,7 @@ const cam=new THREE.Mesh(new THREE.BoxGeometry(2.48,1.18,0.1),new THREE.MeshStan
 [-1.52,1.52].forEach(x=>{let ayna=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.78,0.26),new THREE.MeshStandardMaterial({color:0x0f172a,metalness:0.7}));ayna.position.set(x,2.45,4.9);tir.add(ayna);let depo=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,1.8,16),new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:0.9,roughness:0.15}));depo.rotation.x=Math.PI/2;depo.position.set(x*0.82,0.85,1.6);tir.add(depo);});
 [-1.35,1.35].forEach(x=>{let egzoz=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,3.9),new THREE.MeshStandardMaterial({color:0xf8fafc,metalness:0.95,roughness:0.08}));egzoz.position.set(x,2.45,2.32);tir.add(egzoz);});
 
-const dCan=document.createElement("canvas");dCan.width=512;dCan.height=256;const dCtx=dCan.getContext("2d");dCtx.fillStyle="#f8fafc";dCtx.fillRect(0,0,512,256);dCtx.fillStyle="#dc2626";dCtx.fillRect(0,95,512,65);dCtx.fillStyle="#fff";dCtx.font="bold 44px sans-serif";dCtx.textAlign="center";dCtx.fillText("TÜRK NAKLİYAT",256,142);dCtx.fillStyle="#0f172a";dCtx.font="bold 22px sans-serif";dCtx.fillText("81 İL ULUSLARARASI LOJİSTİK",256,205);const dorseTex=new THREE.CanvasTexture(dCan);const dorseGroup=new THREE.Group();tir.add(dorseGroup);
+const dCan=document.createElement("canvas");dCan.width=512;dCan.height=256;const dCtx=dCan.getContext("2d");dCtx.fillStyle="#f8fafc";dCtx.fillRect(0,0,512,256);dCtx.fillStyle="#dc2626";dCtx.fillRect(0,95,512,65);dCtx.fillStyle="#fff";dCtx.font="bold 44px sans-serif";dCtx.textAlign="center";dCtx.save();dCtx.translate(256,128);dCtx.rotate(Math.PI);dCtx.translate(-256,-128);dCtx.fillText("TÜRK NAKLİYAT",256,142);dCtx.restore();dCtx.fillStyle="#0f172a";dCtx.font="bold 22px sans-serif";dCtx.fillText("81 İL ULUSLARARASI LOJİSTİK",256,205);const dorseTex=new THREE.CanvasTexture(dCan);const dorseGroup=new THREE.Group();tir.add(dorseGroup);
 function dorseDegis(t){dorseTip=t;while(dorseGroup.children.length)dorseGroup.remove(dorseGroup.children[0]);
   if(t==="tanker"){let m=new THREE.Mesh(new THREE.CylinderGeometry(1.48,1.48,9.4,32),new THREE.MeshStandardMaterial({color:0xf1f5f9,metalness:0.92,roughness:0.1}));m.rotation.x=Math.PI/2;m.position.set(0,2.25,-2.5);m.castShadow=true;dorseGroup.add(m);}
   else if(t==="konteyner"){let m=new THREE.Mesh(new THREE.BoxGeometry(2.85,3.55,9.4),new THREE.MeshStandardMaterial({color:0x1d4ed8,roughness:0.4,metalness:0.3}));m.position.set(0,2.3,-2.5);m.castShadow=true;dorseGroup.add(m);}
@@ -116,10 +116,18 @@ const far2=far1.clone();far2.position.x=0.95;far2.target.position.x=0.95;tir.add
 
 // Detaylı İç Kokpit (Torpido, Vites Kolu, GPS Ekranı, Direksiyon & Silecekler)
 const kokpitGroup=new THREE.Group();
-const torpido=new THREE.Mesh(new THREE.BoxGeometry(2.58,0.74,0.88),new THREE.MeshStandardMaterial({color:0x0f172a,roughness:0.6}));torpido.position.set(0,2.22,5.15);kokpitGroup.add(torpido);
-const gpsEkran=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,0.05),new THREE.MeshBasicMaterial({color:0x0284c7}));gpsEkran.position.set(0.05,2.52,4.95);gpsEkran.rotation.y=-0.25;kokpitGroup.add(gpsEkran);
-const direksiyonMesh=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.036,14,28),new THREE.MeshStandardMaterial({color:0x020617,roughness:0.4}));direksiyonMesh.position.set(0.55,2.45,4.85);direksiyonMesh.rotation.x=-0.4;kokpitGroup.add(direksiyonMesh);
-const silecek1=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.56,0.03),new THREE.MeshBasicMaterial({color:0x000}));silecek1.position.set(0.3,2.38,5.22);kokpitGroup.add(silecek1);
+const torpido=new THREE.Mesh(new THREE.BoxGeometry(2.65,0.65,0.9),new THREE.MeshStandardMaterial({color:0x111827,roughness:0.45,metalness:0.2}));torpido.position.set(0,2.18,5.15);kokpitGroup.add(torpido);
+const siperlik=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.28,0.45),new THREE.MeshStandardMaterial({color:0x090d16,roughness:0.5}));siperlik.position.set(0.55,2.52,4.95);kokpitGroup.add(siperlik);
+const kadran=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.22),new THREE.MeshBasicMaterial({color:0x0284c7}));kadran.position.set(0.55,2.52,4.72);kadran.rotation.y=Math.PI;kokpitGroup.add(kadran);
+const gpsEkran=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.24,0.04),new THREE.MeshBasicMaterial({color:0x10b981}));gpsEkran.position.set(0.02,2.56,4.92);gpsEkran.rotation.y=-0.35;kokpitGroup.add(gpsEkran);
+const direksiyonMesh=new THREE.Group();
+const simit=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.022,16,36),new THREE.MeshStandardMaterial({color:0x090d16,roughness:0.35,metalness:0.3}));direksiyonMesh.add(simit);
+const kol1=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.045,0.02),new THREE.MeshStandardMaterial({color:0x334155,metalness:0.8}));direksiyonMesh.add(kol1);
+const kol2=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.24,0.02),new THREE.MeshStandardMaterial({color:0x334155,metalness:0.8}));kol2.position.y=-0.12;direksiyonMesh.add(kol2);
+const gobek=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.04,20),new THREE.MeshStandardMaterial({color:0x1e293b,metalness:0.7}));gobek.rotation.x=Math.PI/2;direksiyonMesh.add(gobek);
+direksiyonMesh.position.set(0.55,2.44,4.75);direksiyonMesh.rotation.x=-0.38;kokpitGroup.add(direksiyonMesh);
+[-1.28,1.28].forEach(x=>{let direk=new THREE.Mesh(new THREE.BoxGeometry(0.08,1.3,0.12),new THREE.MeshStandardMaterial({color:0x0f172a}));direk.position.set(x,2.85,5.1);direk.rotation.z=x>0?0.12:-0.12;kokpitGroup.add(direk);let aynaCam=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.52,0.04),new THREE.MeshStandardMaterial({color:0x93c5fd,metalness:0.95,roughness:0.05}));aynaCam.position.set(x*1.16,2.65,4.92);aynaCam.rotation.y=x>0?-0.35:0.35;kokpitGroup.add(aynaCam);});
+const silecek1=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.58,0.02),new THREE.MeshBasicMaterial({color:0x000}));silecek1.position.set(0.3,2.52,5.22);kokpitGroup.add(silecek1);
 const silecek2=silecek1.clone();silecek2.position.x=-0.4;kokpitGroup.add(silecek2);
 tir.add(kokpitGroup);
 
@@ -134,7 +142,7 @@ const pMat=new THREE.PointsMaterial({color:0xbae6fd,size:0.28,transparent:true,o
 const yagis=new THREE.Points(pGeo,pMat);yagis.visible=false;scene.add(yagis);
 
 // Kabinli ve Camlı Detaylı Trafik Araçları
-let trafik=[];for(let i=0;i<7;i++){let g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:[0xfacc15,0x38bdf8,0xe879f9,0x4ade80,0xf87171][i%5],metalness:0.6,roughness:0.25}),gov=new THREE.Mesh(new THREE.BoxGeometry(2.15,0.85,4.5),mat);gov.position.y=0.65;gov.castShadow=true;g.add(gov);let kabin=new THREE.Mesh(new THREE.BoxGeometry(1.85,0.65,2.4),new THREE.MeshStandardMaterial({color:0x0f172a,metalness:0.9,roughness:0.1}));kabin.position.set(0,1.35,-0.2);g.add(kabin);let seritX=i%2===0?7.2:-7.2;g.position.set(seritX,0,100+i*85);g.userData={yon:seritX>0?1:-1};scene.add(g);trafik.push(g);}
+let trafik=[];for(let i=0;i<7;i++){let g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:[0xfacc15,0x38bdf8,0xe879f9,0x4ade80,0xf87171][i%5],metalness:0.6,roughness:0.25}),gov=new THREE.Mesh(new THREE.BoxGeometry(2.15,0.85,4.5),mat);gov.position.y=0.65;gov.castShadow=true;g.add(gov);let kabin=new THREE.Mesh(new THREE.BoxGeometry(1.85,0.65,2.4),new THREE.MeshStandardMaterial({color:0x0f172a,metalness:0.9,roughness:0.1}));kabin.position.set(0,1.35,-0.2);g.add(kabin);let seritX=i%2===0?7.2:-7.2;g.position.set(seritX,0,220+i*110);g.userData={yon:seritX>0?1:-1};scene.add(g);trafik.push(g);}
 function mesaj(t){const u=document.getElementById("uyari");u.innerText=t;u.style.display="block";clearTimeout(u.t);u.t=setTimeout(()=>u.style.display="none",2600);}
 function sesBaslat(){if(sesAktif)return;try{const ac=new(window.AudioContext||window.webkitAudioContext)();osc1=ac.createOscillator();gain1=ac.createGain();osc1.type="sawtooth";osc1.frequency.value=42;gain1.gain.value=0.04;osc1.connect(gain1);gain1.connect(ac.destination);osc1.start();sesAktif=true;}catch(e){}}
 function korna(){sesBaslat();try{const a=new(window.AudioContext||window.webkitAudioContext)();[195,246].forEach(f=>{let o=a.createOscillator(),g=a.createGain();o.type="sawtooth";o.frequency.value=f;g.gain.value=0.09;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.45);});}catch(e){}}
@@ -193,6 +201,7 @@ function loop(){requestAnimationFrame(loop);
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
 
 
 
