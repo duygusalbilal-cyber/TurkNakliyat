@@ -12,7 +12,7 @@ button,select{padding:7px;margin-top:5px;width:100%;border-radius:6px;border:non
 .st{display:inline-block;background:rgba(0,0,0,0.45);padding:2px 7px;border-radius:5px;margin:2px 0;font-weight:bold;color:#38bdf8}
 .row{display:flex;gap:5px}
 </style>
-<script src="three.min.js"></script><script src="GLTFLoader.js"></script></head><body>
+<script src="three.min.js"></script><script src="ets_world.js"></script><script src="ets_truck.js"></script><script src="GLTFLoader.js"></script></head><body>
 <div id="hud" class="p"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="color:#10b981;font-size:14px">🚛 TÜRK NAKLİYAT NEXT-GEN 3D</b><span class="st" id="saatGoster">12:00 ☀️</span></div>
 Hız: <span class="st"><span id="hiz">0</span>/<span id="maxHiz">135</span> km/s</span> Vites: <span class="st" id="vites">N</span> Devir: <span class="st"><span id="rpm">800</span></span><br>
 Mazot: <span class="st">%<span id="mazot">100</span></span> Bakiye: <span class="st" style="color:#4ade80"><span id="para">50000</span> TL</span><br>
@@ -209,10 +209,7 @@ aCtx.fillStyle="#f59e0b";aCtx.fillRect(14,0,6,512);aCtx.fillRect(492,0,6,512);
 const asfaltTex=new THREE.CanvasTexture(aCan);asfaltTex.wrapS=asfaltTex.wrapT=THREE.RepeatWrapping;asfaltTex.repeat.set(1,80);asfaltTex.anisotropy=8;
 const realAsfalt=tl.load("asfalt.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);t.anisotropy=8;});const realAsfaltNor=tl.load("asfalt_nor.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);});const realDag=tl.load("dag.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);});const realCimen=tl.load("cimen.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);});const asfaltMat=new THREE.MeshStandardMaterial({map:realAsfalt,normalMap:realAsfaltNor,roughness:0.78,metalness:0.18});
 
-const yol=new THREE.Mesh(new THREE.PlaneGeometry(30,1600),asfaltMat);yol.rotation.x=-Math.PI/2;yol.receiveShadow=true;scene.add(yol);
-// Yüksek Kaldırımlar ve Çelik Bariyer
-[-16.5,16.5].forEach(kx=>{let kaldirim=new THREE.Mesh(new THREE.BoxGeometry(3,0.35,1600),new THREE.MeshStandardMaterial({color:0x64748b,roughness:0.9}));kaldirim.position.set(kx,0.17,200);kaldirim.receiveShadow=true;scene.add(kaldirim);});
-const ortaBariyer=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.95,1600),new THREE.MeshStandardMaterial({color:0x94a3b8,metalness:0.75,roughness:0.3}));ortaBariyer.position.set(0,0.47,200);ortaBariyer.castShadow=true;scene.add(ortaBariyer);
+const etsSegmentler = window.kurEtsSahnesi(scene, asfaltMat, realCimen, binaTex, texMermer); let yolMesafe = 0;
 const zemin=new THREE.Mesh(new THREE.PlaneGeometry(1800,1600),new THREE.MeshStandardMaterial({map:realCimen,roughness:0.92}));zemin.rotation.x=-Math.PI/2;zemin.position.y=-0.05;zemin.receiveShadow=true;scene.add(zemin);
 
 // Detaylı Mimari Bina Dokusu & Çatılı/Balkonlu Yapılar + Ağaçlar + Yeşil Karayolu Tabelası
@@ -349,7 +346,7 @@ function loop(){requestAnimationFrame(loop);
     camiler.forEach(c=>{c.position.z-=hiz*1.95;if(c.position.z<-80)c.position.z=620;if(Math.abs(c.position.z-tir.position.z)<35)ezanBaslat();});
   if(Math.abs(saat-13.0)<0.02 || Math.abs(saat-16.5)<0.02 || Math.abs(saat-19.5)<0.02) ezanBaslat();
   ikazLambalari.forEach(l=>l.visible=(Math.floor(Date.now()/350)%2===0));
-esyalar.forEach(e=>{e.position.z-=hiz*1.95;if(e.position.z<-80)e.position.z=600;if(e.position.z>600)e.position.z=-80;});objeler.forEach(o=>{o.position.z-=hiz*1.95;if(o.position.z<-100)o.position.z=650;if(o.position.z>650)o.position.z=-100;});
+esyalar.forEach(e=>{e.position.z-=hiz*1.95;if(e.position.z<-80)e.position.z=600;if(e.position.z>600)e.position.z=-80;});
   yapilar.forEach(y=>{y.position.z-=hiz*1.95;if(y.position.z<-40){y.position.z=680;if(y.userData.tip==="HGS"){if(hiz*65>105){para=Math.max(0,para-1500);mesaj("HGS HIZ CEZASI! -1.500 TL");}else{para=Math.max(0,para-120);mesaj("HGS Geçişi: -120 TL");}}else if(y.userData.tip==="TESIS"){mesaj("Dinlenme Tesisi [E: Yakıt Al]");}}});
   trafik.forEach(t=>{t.position.z-=(hiz*1.95)-(t.userData.yon*0.55);if(t.position.z<-60)t.position.z=540;if(t.position.z>560)t.position.z=-50;
     if(Math.abs(t.position.z-tir.position.z)<6.4&&Math.abs(t.position.x-tir.position.x)<2.35){hiz=0;t.position.z=400;para=Math.max(0,para-1000);mesaj("KAZA YAPTINIZ! Tamir: -1.000 TL");}});
@@ -369,14 +366,47 @@ if(hedefIlObj){
   mctx.fillStyle="#facc15";mctx.beginPath();mctx.arc(ax+(hx-ax)*oran,ay+(hy-ay)*oran,4.5,0,Math.PI*2);mctx.fill();
 }else{mctx.fillStyle="#facc15";mctx.beginPath();mctx.arc(ax,ay,4.5,0,Math.PI*2);mctx.fill();}
 
-  kokpitGroup.visible=(kamMod===1);cam.visible=(kamMod!==1);
-  if(kamMod===1){camera.position.set(tir.position.x+0.55,2.82,4.25);camera.lookAt(tir.position.x+0.42,2.25,22);}
-  else if(kamMod===2){camera.position.set(tir.position.x-4.2,3.4,7.8);camera.lookAt(tir.position.x,2.0,-3.0);}
-  else if(kamMod===3){camera.position.set(tir.position.x+10.5,8.5,-8.5);camera.lookAt(tir.position.x,2.2,4.0);}
-  else{camera.position.set(tir.position.x,6.8,-13.5);camera.lookAt(tir.position.x,2.3,15);}
-  renderer.render(scene,camera);
+    yolMesafe += hiz * 2.1;
+  const bazX = window.yolEgriX(yolMesafe + 4.0);
+  etsSegmentler.forEach(sg => {
+    let z = ((sg.userData.zOffset - yolMesafe) % 900 + 900) % 900 - 100;
+    let dZ = yolMesafe + z;
+    let egX = window.yolEgriX(dZ), egY = window.yolEgimY(dZ);
+    let egX2 = window.yolEgriX(dZ + 5), egY2 = window.yolEgimY(dZ + 5);
+    sg.position.set(egX, egY, z);
+    sg.rotation.y = Math.atan2(egX2 - egX, 5);
+    sg.rotation.x = -Math.atan2(egY2 - egY, 5);
+  });
+  yapilar.forEach(y => {
+    y.position.z -= hiz * 2.1;
+    if (y.position.z < -40) { y.position.z = 680; if (y.userData.tip === "HGS") { if (hiz*65>105){para=Math.max(0,para-1500);mesaj("HGS HIZ CEZASI! -1.500 TL");}else{para=Math.max(0,para-120);mesaj("HGS Geçişi: -120 TL");} } else if (y.userData.tip === "TESIS") { mesaj("Dinlenme Tesisi [E: Yakıt Al]"); } }
+    y.position.x = window.yolEgriX(yolMesafe + y.position.z);
+    y.position.y = window.yolEgimY(yolMesafe + y.position.z);
+  });
+  camiler.forEach(c => {
+    c.position.z -= hiz * 2.1; if (c.position.z < -80) c.position.z = 620;
+    c.position.x = window.yolEgriX(yolMesafe + c.position.z) + (c.position.x > 0 ? 38 : -38);
+    c.position.y = window.yolEgimY(yolMesafe + c.position.z);
+    if (Math.abs(c.position.z - 4) < 38) ezanBaslat();
+  });
+  trafik.forEach(t => {
+    t.position.z -= (hiz * 2.1) - (t.userData.yon * 0.55);
+    if (t.position.z < -60) t.position.z = 540; if (t.position.z > 560) t.position.z = -50;
+    const seritOfset = t.userData.yon > 0 ? 7.2 : -7.2;
+    t.position.x = window.yolEgriX(yolMesafe + t.position.z) + seritOfset;
+    t.position.y = window.yolEgimY(yolMesafe + t.position.z) + 0.2;
+    if (Math.abs(t.position.z - 4) < 6.4 && Math.abs((t.position.x - bazX) - tir.position.x) < 2.35) {
+      hiz = 0; t.position.z = 420; para = Math.max(0, para - 1000); mesaj("KAZA YAPTINIZ! Tamir: -1.000 TL");
+    }
+  });
+  const eskiX = tir.position.x;
+  tir.position.x = bazX + eskiX;
+  window.guncelleEtsFizikVeKamera({ tir, dorseGroup, tekerler, kokpitGroup, cam, camera, kamMod, hiz, direksiyon, frenBasili, yolMesafe });
+  renderer.render(scene, camera);
+  tir.position.x = eskiX;
 }loop();
 </script></body></html>
+
 
 
 
