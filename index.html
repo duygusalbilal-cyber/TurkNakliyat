@@ -3,3 +3,31 @@
 <script src="https://cloudflare.com"></script></head><body>
 <div id="hud"><b>🚛 TÜRK NAKLİYAT 3D</b><br>Hız: <span id="hiz">0</span> km/s | Mazot: %<span id="mazot">100</span><br>Bakiye: <span id="para">50000</span> TL<br>Yük: <span id="yuk">Yok</span> -> Hedef: <span id="hedef">Yok</span> (<span id="mesafe">0</span> km)<br><small>W-A-S-D: Sür | E: Benzin Al (500 TL) | Space: Fren</small></div>
 <div id="menu"><b>81 İL NAKLİYAT BORSASI</b><select id="sehirSec"></select><button onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button></div>
+<script>
+const iller=["01 Adana - Pamuk","06 Ankara - Mobilya","07 Antalya - Yaş Sebze","16 Bursa - Otomotiv","21 Diyarbakır - Karpuz","25 Erzurum - Et","27 Gaziantep - Baklava/Gıda","34 İstanbul - Elektronik","35 İzmir - İhracat Konteyner","42 Konya - Tahıl","53 Rize - Çay","55 Samsun - Liman Yükü","61 Trabzon - Fındık","65 Van - Sınır Kargosu"];
+for(let i=1;i<=81;i++) if(!iller.some(x=>x.startsWith(String(i).padStart(2,'0')))) iller.push(String(i).padStart(2,'0')+" İl Merkezi - Ticari Yük");
+iller.sort().forEach(s=>{let o=document.createElement("option");o.text=s;document.getElementById("sehirSec").add(o);});
+let para=50000,mazot=100,hiz=0,kalanKm=0,odul=0,keys={};
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.7));const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(50,100,50);scene.add(sun);
+const yol=new THREE.Mesh(new THREE.PlaneGeometry(24,2000),new THREE.MeshStandardMaterial({color:0x2b2b2b}));yol.rotation.x=-Math.PI/2;scene.add(yol);
+const cimen=new THREE.Mesh(new THREE.PlaneGeometry(1000,2000),new THREE.MeshStandardMaterial({color:0x2e7d32}));cimen.rotation.x=-Math.PI/2;cimen.position.y=-0.1;scene.add(cimen);
+const tir=new THREE.Group();
+const kupa=new THREE.Mesh(new THREE.BoxGeometry(2.6,3,3),new THREE.MeshStandardMaterial({color:0xd32f2f}));kupa.position.set(0,1.8,3.5);tir.add(kupa);
+const dorse=new THREE.Mesh(new THREE.BoxGeometry(2.7,3.4,8),new THREE.MeshStandardMaterial({color:0xffffff}));dorse.position.set(0,2,-2.2);tir.add(dorse);
+scene.add(tir);
+let seritler=[];for(let z=-900;z<900;z+=20){let s=new THREE.Mesh(new THREE.PlaneGeometry(0.4,8),new THREE.MeshBasicMaterial({color:0xffffff}));s.rotation.x=-Math.PI/2;s.position.set(0,0.02,z);scene.add(s);seritler.push(s);}
+onkeydown=e=>{keys[e.code]=true;if(e.code==="KeyE"&&para>=500){para-=500;mazot=100;}};onkeyup=e=>keys[e.code]=false;
+function isAl(){let s=document.getElementById("sehirSec").value;kalanKm=Math.floor(20+Math.random()*80);odul=kalanKm*150;document.getElementById("yuk").innerText=s.split("-")[1];document.getElementById("hedef").innerText=s.split("-")[0];}
+function loop(){requestAnimationFrame(loop);
+if(keys["KeyW"]&&mazot>0){hiz=Math.min(hiz+0.02,1.8);mazot=Math.max(0,mazot-0.015);}else if(keys["KeyS"]){hiz=Math.max(hiz-0.04,-0.5);}else{hiz*=0.98;}
+if(keys["Space"])hiz*=0.9;
+if(keys["KeyA"]&&Math.abs(hiz)>0.05)tir.position.x=Math.max(-9,tir.position.x-0.12);
+if(keys["KeyD"]&&Math.abs(hiz)>0.05)tir.position.x=Math.min(9,tir.position.x+0.12);
+seritler.forEach(s=>{s.position.z+=hiz*2;if(s.position.z>100)s.position.z=-900;});
+if(kalanKm>0&&hiz>0.1){kalanKm-=hiz*0.02;if(kalanKm<=0){kalanKm=0;para+=odul;alert("Teslimat Tamamlandı! +"+odul+" TL Kazandınız!");document.getElementById("yuk").innerText="Yok";}}
+document.getElementById("hiz").innerText=Math.round(Math.abs(hiz)*75);document.getElementById("mazot").innerText=Math.round(mazot);document.getElementById("para").innerText=para;document.getElementById("mesafe").innerText=Math.ceil(kalanKm);
+camera.position.set(tir.position.x,7,tir.position.z-13);camera.lookAt(tir.position.x,2,tir.position.z+10);renderer.render(scene,camera);}loop();
+</script></body></html>
