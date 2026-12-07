@@ -1,51 +1,61 @@
-﻿<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Türk Nakliyat 3D</title>
-<style>body{margin:0;overflow:hidden;background:#87ceeb;font-family:sans-serif;color:#fff}canvas{display:block}#hud{position:fixed;top:15px;left:15px;background:rgba(0,0,0,0.8);padding:15px;border-radius:10px;border:2px solid #00e676;line-height:1.6}#menu{position:fixed;top:15px;right:15px;background:rgba(0,0,0,0.8);padding:15px;border-radius:10px;border:2px solid #2979ff;width:250px}button,select{padding:9px;margin-top:6px;width:100%;border-radius:5px;border:none;font-weight:bold}button{background:#00e676;cursor:pointer}</style></head><body>
-<div id="hud"><b>🚛 TÜRK NAKLİYAT 3D</b><br>Hız: <span id="hiz">0</span> km/s | Mazot: %<span id="mazot">100</span><br>Bakiye: <span id="para">50000</span> TL<br>Yük: <span id="yuk">Yok</span> -> Hedef: <span id="hedef">Yok</span> (<span id="mesafe">0</span> km)<br><small>W-A-S-D veya Yön Tuşları: Sür | E: Benzin Al (500 TL) | Space: Fren</small></div>
-<div id="menu"><b>81 İL NAKLİYAT BORSASI</b><select id="sehirSec"></select><button onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button></div>
-<canvas id="c"></canvas>
+﻿<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Türk Nakliyat 3D - Pro</title>
+<style>body{margin:0;overflow:hidden;background:#64b5f6;font-family:sans-serif;color:#fff}canvas{display:block}.panel{position:fixed;background:rgba(10,15,20,0.85);padding:12px;border-radius:10px;font-size:13px;line-height:1.5}#hud{top:12px;left:12px;border:2px solid #00e676}#menu{top:12px;right:12px;border:2px solid #2979ff;width:240px}#garaj{bottom:12px;right:12px;border:2px solid #ff9100;width:240px}#uyari{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);padding:12px 24px;border-radius:8px;border:2px solid #ffd600;font-weight:bold;font-size:16px;display:none}button,select{padding:7px;margin-top:5px;width:100%;border-radius:5px;border:none;font-weight:bold;cursor:pointer}.gbtn{background:#00e676;color:#000}.obtn{background:#ff9100;color:#000}</style></head><body>
+<div id="hud"><b>🚛 TÜRK NAKLİYAT PRO</b><br>Hız: <span id="hiz">0</span>/<span id="maxHiz">130</span> km/s | Mazot: %<span id="mazot">100</span> | Uyku: %<span id="uyku">100</span><br>Bakiye: <span id="para">50000</span> TL | Motor: Sv.<span id="motorSv">1</span><br>Yük: <span id="yuk">Yok</span> -> <span id="hedef">Yok</span> (<span id="mesafe">0</span> km)<br><small>W-A-S-D: Sür | H: Havalı Korna | E: Mazot & Dinlen (600 TL) | Space: Fren</small></div>
+<div id="menu"><b>81 İL NAKLİYAT BORSASI</b><select id="sehirSec"></select><button class="gbtn" onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button></div>
+<div id="garaj"><b>🔧 TIR MODİFİYE GARAJI</b><select id="renkSec" onchange="kupaRengi=this.value"><option value="#d32f2f">Kupa: Kırmızı</option><option value="#1976d2">Kupa: Mavi</option><option value="#212121">Kupa: Siyah</option><option value="#fbc02d">Kupa: Sarı</option><option value="#388e3c">Kupa: Yeşil</option></select><button class="obtn" onclick="motorGuclendir()">MOTOR GÜÇLENDİR (5.000 TL)</button><button class="gbtn" onclick="kornaCal()">📯 HAVALI KORNA (H)</button></div>
+<div id="uyari"></div><canvas id="c"></canvas>
 <script>
-const c=document.getElementById("c"),ctx=c.getContext("2d");
-function resize(){c.width=innerWidth;c.height=innerHeight;}window.onresize=resize;resize();
+const c=document.getElementById("c"),ctx=c.getContext("2d");function resize(){c.width=innerWidth;c.height=innerHeight;}window.onresize=resize;resize();
 const iller=["01 Adana - Pamuk","06 Ankara - Mobilya","07 Antalya - Yaş Sebze","16 Bursa - Otomotiv","21 Diyarbakır - Karpuz","25 Erzurum - Et","27 Gaziantep - Baklava","34 İstanbul - Elektronik","35 İzmir - İhracat","42 Konya - Tahıl","53 Rize - Çay","55 Samsun - Liman Yükü","61 Trabzon - Fındık","65 Van - Sınır Kargosu"];
 for(let i=1;i<=81;i++)if(!iller.some(x=>x.startsWith(String(i).padStart(2,'0'))))iller.push(String(i).padStart(2,'0')+" İl Merkezi - Ticari Yük");
 iller.sort().forEach(s=>{let o=document.createElement("option");o.text=s;document.getElementById("sehirSec").add(o);});
-let para=50000,mazot=100,hiz=0,tirX=0,yolZ=0,kalanKm=0,odul=0,keys={};
-onkeydown=e=>{keys[e.code]=true;if(e.code==="KeyE"&&para>=500){para-=500;mazot=100;}};onkeyup=e=>keys[e.code]=false;
-function isAl(){let s=document.getElementById("sehirSec").value;kalanKm=Math.floor(20+Math.random()*80);odul=kalanKm*150;document.getElementById("yuk").innerText=s.split("-")[1];document.getElementById("hedef").innerText=s.split("-")[0];}
+let para=50000,mazot=100,uyku=100,hiz=0,maxHiz=130,motorSv=1,kupaRengi="#d32f2f",tirX=0,yolZ=0,kalanKm=0,odul=0,keys={},sonOlay=0;
+let trafik=[{x:-0.4,z:0.2,v:0.4,r:"#ffd600"},{x:0.45,z:0.6,v:0.5,r:"#00b0ff"},{x:-0.2,z:0.85,v:0.35,r:"#ab47bc"}];
+let yapilar=[{z:0.15,tip:"HGS"},{z:0.45,tip:"KANTAR"},{z:0.75,tip:"TESİS"}];
+function mesaj(t){const u=document.getElementById("uyari");u.innerText=t;u.style.display="block";clearTimeout(u.t);u.t=setTimeout(()=>u.style.display="none",2800);}
+function kornaCal(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[220,277].forEach(f=>{let o=a.createOscillator(),g=a.createGain();o.type="sawtooth";o.frequency.value=f;g.gain.value=0.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.45);});}catch(e){}}
+function motorGuclendir(){if(para>=5000&&motorSv<5){para-=5000;motorSv++;maxHiz+=20;mesaj("Motor Seviye "+motorSv+" Oldu! Maks Hız: "+maxHiz+" km/s");}}
+function isAl(){let s=document.getElementById("sehirSec").value;kalanKm=Math.floor(25+Math.random()*75);odul=kalanKm*160;document.getElementById("yuk").innerText=s.split("-")[1];document.getElementById("hedef").innerText=s.split("-")[0];mesaj("Yük Alındı! Hedef: "+s.split("-")[0]);}
+onkeydown=e=>{keys[e.code]=true;if(e.code==="KeyH")kornaCal();if(e.code==="KeyE"&&para>=600){para-=600;mazot=100;uyku=100;mesaj("Dinlenme Tesisinde Depo Fullendi ve Uyku Alındı! (-600 TL)");}};onkeyup=e=>keys[e.code]=false;
 function ciz(){
-  let w=c.width,h=c.height,ufuk=h*0.45;
+  let w=c.width,h=c.height,ufuk=h*0.44;
   ctx.fillStyle="#64b5f6";ctx.fillRect(0,0,w,ufuk);
+  ctx.fillStyle="#455a64";ctx.beginPath();ctx.moveTo(0,ufuk);for(let x=0;x<=w;x+=120)ctx.lineTo(x,ufuk-35-Math.sin(x*0.01)*30);ctx.lineTo(w,ufuk);ctx.fill();
   ctx.fillStyle="#2e7d32";ctx.fillRect(0,ufuk,w,h-ufuk);
   for(let i=0;i<40;i++){
     let z1=i/40,z2=(i+1)/40,y1=ufuk+(h-ufuk)*Math.pow(z1,1.6),y2=ufuk+(h-ufuk)*Math.pow(z2,1.6);
-    let w1=w*0.04+w*0.75*Math.pow(z1,1.5),w2=w*0.04+w*0.75*Math.pow(z2,1.5);
-    let x1=w/2-tirX*w1*0.4,x2=w/2-tirX*w2*0.4;
-    let serit=((Math.floor(yolZ)+i)%2===0);
-    ctx.fillStyle=serit?"#333":"#2b2b2b";
-    ctx.beginPath();ctx.moveTo(x1-w1/2,y1);ctx.lineTo(x1+w1/2,y1);ctx.lineTo(x2+w2/2,y2);ctx.lineTo(x2-w2/2,y2);ctx.fill();
-    ctx.fillStyle=serit?"#d32f2f":"#fff";
-    ctx.fillRect(x1-w1/2-w1*0.03,y1,w1*0.03,y2-y1+1);ctx.fillRect(x1+w1/2,y1,w1*0.03,y2-y1+1);
-    if(serit){ctx.fillStyle="#fff";ctx.fillRect(x1-w1*0.01,y1,w1*0.02,y2-y1);}
+    let w1=w*0.04+w*0.76*Math.pow(z1,1.5),w2=w*0.04+w*0.76*Math.pow(z2,1.5);
+    let x1=w/2-tirX*w1*0.4,x2=w/2-tirX*w2*0.4,serit=((Math.floor(yolZ)+i)%2===0);
+    ctx.fillStyle=serit?"#333":"#292929";ctx.beginPath();ctx.moveTo(x1-w1/2,y1);ctx.lineTo(x1+w1/2,y1);ctx.lineTo(x2+w2/2,y2);ctx.lineTo(x2-w2/2,y2);ctx.fill();
+    ctx.fillStyle=serit?"#d32f2f":"#fff";ctx.fillRect(x1-w1/2-w1*0.025,y1,w1*0.025,y2-y1+1);ctx.fillRect(x1+w1/2,y1,w1*0.025,y2-y1+1);
+    if(serit){ctx.fillStyle="#fff";ctx.fillRect(x1-w1*0.01,y1,w1*0.02,y2-y1);ctx.fillStyle="#1b5e20";ctx.beginPath();ctx.arc(x1-w1*0.75,y1-w1*0.05,w1*0.06,0,Math.PI*2);ctx.arc(x1+w1*0.75,y1-w1*0.05,w1*0.06,0,Math.PI*2);ctx.fill();}
   }
-  let tx=w/2,ty=h-150;
+  yapilar.forEach(y=>{let sc=Math.pow(y.z,1.5),yy=ufuk+(h-ufuk)*Math.pow(y.z,1.6),ww=w*0.04+w*0.76*sc,xx=w/2-tirX*ww*0.4;
+    ctx.fillStyle=y.tip==="HGS"?"#1565c0":(y.tip==="KANTAR"?"#ef6c00":"#00897b");ctx.fillRect(xx-ww*0.55,yy-ww*0.25,ww*1.1,ww*0.08);
+    ctx.fillStyle="#fff";ctx.font="bold "+Math.max(10,Math.floor(ww*0.05))+"px sans-serif";ctx.textAlign="center";ctx.fillText(y.tip==="HGS"?"HGS GİŞESİ (100 KM/S)":(y.tip==="KANTAR"?"KARAYOLLARI KANTARI":"DİNLENME TESİSİ [E]"),xx,yy-ww*0.19);
+  });
+  trafik.forEach(t=>{let sc=Math.pow(t.z,1.5),yy=ufuk+(h-ufuk)*Math.pow(t.z,1.6),ww=w*0.04+w*0.76*sc,xx=w/2+(t.x-tirX)*ww*0.4,aw=ww*0.16,ah=ww*0.12;
+    ctx.fillStyle=t.r;ctx.fillRect(xx-aw/2,yy-ah,aw,ah);ctx.fillStyle="#111";ctx.fillRect(xx-aw*0.35,yy-ah*0.85,aw*0.7,ah*0.35);
+  });
+  let tx=w/2,ty=h-145;
   ctx.fillStyle="rgba(0,0,0,0.4)";ctx.fillRect(tx-75,ty+85,150,25);
-  ctx.fillStyle="#e0e0e0";ctx.fillRect(tx-65,ty-30,130,110);
-  ctx.strokeStyle="#999";ctx.lineWidth=3;ctx.strokeRect(tx-65,ty-30,130,110);
-  ctx.fillStyle="#d32f2f";ctx.fillRect(tx-58,ty+20,116,65);
+  ctx.fillStyle="#eceff1";ctx.fillRect(tx-65,ty-30,130,110);ctx.strokeStyle="#90a4ae";ctx.lineWidth=3;ctx.strokeRect(tx-65,ty-30,130,110);
+  ctx.fillStyle=kupaRengi;ctx.fillRect(tx-58,ty+20,116,65);
   ctx.fillStyle="#111";ctx.fillRect(tx-68,ty+75,22,25);ctx.fillRect(tx+46,ty+75,22,25);
   ctx.fillStyle="#ff1744";ctx.fillRect(tx-52,ty+72,20,8);ctx.fillRect(tx+32,ty+72,20,8);
   ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.fillText("34 TR 2026",tx,ty+82);
 }
 function loop(){
-  if((keys["KeyW"]||keys["ArrowUp"])&&mazot>0){hiz=Math.min(hiz+1.5,140);mazot=Math.max(0,mazot-0.015);}
-  else if(keys["KeyS"]||keys["ArrowDown"]){hiz=Math.max(hiz-3,-30);}
-  else{hiz*=0.985;}
+  if((keys["KeyW"]||keys["ArrowUp"])&&mazot>0){hiz=Math.min(hiz+1.4+(motorSv*0.2),maxHiz);mazot=Math.max(0,mazot-0.012);uyku=Math.max(0,uyku-0.005);}
+  else if(keys["KeyS"]||keys["ArrowDown"]){hiz=Math.max(hiz-3,-30);}else{hiz*=0.985;}
   if(keys["Space"])hiz*=0.9;
-  if((keys["KeyA"]||keys["ArrowLeft"])&&Math.abs(hiz)>2)tirX=Math.max(-0.85,tirX-0.015);
-  if((keys["KeyD"]||keys["ArrowRight"])&&Math.abs(hiz)>2)tirX=Math.min(0.85,tirX+0.015);
+  if((keys["KeyA"]||keys["ArrowLeft"])&&Math.abs(hiz)>2)tirX=Math.max(-0.82,tirX-0.015);
+  if((keys["KeyD"]||keys["ArrowRight"])&&Math.abs(hiz)>2)tirX=Math.min(0.82,tirX+0.015);
   yolZ+=hiz*0.02;
-  if(kalanKm>0&&hiz>5){kalanKm-=hiz*0.0005;if(kalanKm<=0){kalanKm=0;para+=odul;alert("Teslimat Tamamlandı! +"+odul+" TL Kazandınız!");document.getElementById("yuk").innerText="Yok";}}
-  document.getElementById("hiz").innerText=Math.round(Math.abs(hiz));document.getElementById("mazot").innerText=Math.round(mazot);document.getElementById("para").innerText=para;document.getElementById("mesafe").innerText=Math.ceil(kalanKm);
+  yapilar.forEach(y=>{y.z+=hiz*0.00018;if(y.z>1){y.z=0.05;if(y.tip==="HGS"){if(hiz>100){para-=1500;mesaj("HGS HIZ CEZASI! -1.500 TL");}else{para-=120;mesaj("HGS Geçiş Ücreti: -120 TL");}}else if(y.tip==="KANTAR"){mesaj("Kantar Tonaj Kontrolü Temiz!");}}});
+  trafik.forEach(t=>{t.z+=(hiz*0.00018)-(t.v*0.004);if(t.z>1)t.z=0.05;if(t.z<0.02)t.z=0.95;if(t.z>0.86&&t.z<0.95&&Math.abs(t.x-tirX)<0.22&&Date.now()-sonOlay>2000){sonOlay=Date.now();hiz*=0.3;para=Math.max(0,para-1000);mesaj("KAZA YAPTINIZ! Tamir Masrafı: -1.000 TL");}});
+  if(kalanKm>0&&hiz>5){kalanKm-=hiz*0.0005;if(kalanKm<=0){kalanKm=0;para+=odul;mesaj("TESLİMAT TAMAMLANDI! +"+odul+" TL Kazandınız!");document.getElementById("yuk").innerText="Yok";}}
+  document.getElementById("hiz").innerText=Math.round(Math.abs(hiz));document.getElementById("maxHiz").innerText=maxHiz;document.getElementById("mazot").innerText=Math.round(mazot);document.getElementById("uyku").innerText=Math.round(uyku);document.getElementById("para").innerText=para;document.getElementById("motorSv").innerText=motorSv;document.getElementById("mesafe").innerText=Math.ceil(kalanKm);
   ciz();requestAnimationFrame(loop);
 }loop();
 </script></body></html>
