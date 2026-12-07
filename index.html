@@ -1,6 +1,6 @@
 ﻿<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Türk Nakliyat 3D</title>
 <style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#7ec8e3;font-family:sans-serif;color:#fff}.p{position:fixed;background:rgba(10,15,25,0.85);padding:12px;border-radius:10px;font-size:13px;z-index:10}#hud{top:12px;left:12px;border:2px solid #00e676;width:330px}#menu{top:12px;right:12px;border:2px solid #2979ff;width:240px}#garaj{bottom:12px;right:12px;border:2px solid #ff9100;width:240px}#uyari{position:fixed;top:15%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);padding:12px 22px;border-radius:8px;border:2px solid #ffd600;font-weight:bold;display:none;z-index:20}button,select{padding:7px;margin-top:5px;width:100%;border-radius:5px;border:none;font-weight:bold;cursor:pointer}.g{background:#00e676}.o{background:#ff9100}.b{background:#00b0ff}</style>
-<script src="three.min.js"></script></head><body>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script></head><body>
 <div id="hud" class="p"><b>🚛 TÜRK NAKLİYAT 3D</b><br>Hız: <span id="hiz">0</span>/<span id="maxHiz">130</span> km/s | Mazot: %<span id="mazot">100</span><br>Bakiye: <span id="para">50000</span> TL | Şehir: <span id="sehir">İstanbul</span><br>Görev: <span id="yuk">Yok</span> -> <span id="hedef">Yok</span> (<span id="mesafe">0</span> km)<br><small>W-A-S-D: Sür | C: İç Kokpit | H: Korna | E: Benzin (500 TL)</small></div>
 <div id="menu" class="p"><b>81 İL NAKLİYAT BORSASI</b><select id="sehirSec"></select><button class="g" onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button><button class="b" onclick="kokpit=!kokpit">🎥 KAMERA: DIŞ / KOKPİT (C)</button></div>
 <div id="garaj" class="p"><b>🔧 TIR GARAJI</b><select id="renkSec" onchange="kupaMat.color.set(this.value)"><option value="#d32f2f">Kupa: Kırmızı</option><option value="#1565c0">Kupa: Mavi</option><option value="#212121">Kupa: Siyah</option><option value="#fbc02d">Kupa: Sarı</option></select><button class="o" onclick="motorUp()">MOTOR GÜÇLENDİR (5.000 TL)</button><button class="g" onclick="korna()">📯 HAVALI KORNA (H)</button></div>
@@ -50,3 +50,4 @@ function loop(){requestAnimationFrame(loop);
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
