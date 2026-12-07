@@ -401,11 +401,12 @@ if(hedefIlObj){
   });
   const eskiX = tir.position.x;
   tir.position.x = bazX + eskiX;
-  window.guncelleEtsFizikVeKamera({ tir, dorseGroup, tekerler, kokpitGroup, cam, camera, kamMod, hiz, direksiyon, frenBasili, yolMesafe });
+  window.guncelleEtsFizikVeKamera({ tir, dorseGroup, tekerler, kokpitGroup, cam, camera, kamMod, hiz, direksiyon, frenBasili, yolMesafe, kupaMat });
   renderer.render(scene, camera);
   tir.position.x = eskiX;
 }loop();
 </script></body></html>
+
 
 
 
