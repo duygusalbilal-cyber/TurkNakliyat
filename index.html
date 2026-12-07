@@ -185,11 +185,12 @@ function loop(){requestAnimationFrame(loop);
   let oran=toplamKm>0?(1-kalanKm/toplamKm):0;mctx.strokeStyle="#10b981";mctx.lineWidth=4;mctx.beginPath();mctx.moveTo(25,46);mctx.lineTo(25+190*oran,46);mctx.stroke();
   mctx.fillStyle="#facc15";mctx.beginPath();mctx.arc(25+190*oran,46,6,0,Math.PI*2);mctx.fill();
 
-  kokpitGroup.visible=(kamMod===1);
-  if(kamMod===1){camera.position.set(tir.position.x+0.55,2.75,4.2);camera.lookAt(tir.position.x+0.4,2.4,35);}
+  kokpitGroup.visible=(kamMod===1);cam.visible=(kamMod!==1);
+  if(kamMod===1){camera.position.set(tir.position.x+0.55,2.78,4.35);camera.lookAt(tir.position.x+0.45,2.35,35);}
   else if(kamMod===2){camera.position.set(tir.position.x-4.2,3.4,7.8);camera.lookAt(tir.position.x,2.0,-3.0);}
   else if(kamMod===3){camera.position.set(tir.position.x+10.5,8.5,-8.5);camera.lookAt(tir.position.x,2.2,4.0);}
   else{camera.position.set(tir.position.x,6.8,-13.5);camera.lookAt(tir.position.x,2.3,15);}
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
