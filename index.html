@@ -18,7 +18,7 @@ const sun=new THREE.DirectionalLight(0xfff5e4,0.9);sun.position.set(60,120,40);s
 const yol=new THREE.Mesh(new THREE.PlaneGeometry(22,1200),new THREE.MeshStandardMaterial({color:0x22252a,roughness:0.8}));yol.rotation.x=-Math.PI/2;yol.receiveShadow=true;scene.add(yol);
 const zemin=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshStandardMaterial({color:0x386641}));zemin.rotation.x=-Math.PI/2;zemin.position.y=-0.05;scene.add(zemin);
 let objeler=[],binaRenk=[0xdcdde1,0xf5f6fa,0x7f8fa6,0xe1b12c,0xc23616];
-for(let z=-500;z<100;z+=25){
+for(let z=-100;z<500;z+=25){
   let s=new THREE.Mesh(new THREE.PlaneGeometry(0.35,10),new THREE.MeshBasicMaterial({color:0xffffff}));s.rotation.x=-Math.PI/2;s.position.set(0,0.02,z);scene.add(s);objeler.push(s);
   [-1,1].forEach(yon=>{let h=12+Math.random()*28,bina=new THREE.Mesh(new THREE.BoxGeometry(14,h,14),new THREE.MeshStandardMaterial({color:binaRenk[Math.floor(Math.random()*5)]}));bina.position.set(yon*(22+Math.random()*18),h/2,z);bina.castShadow=true;scene.add(bina);objeler.push(bina);});
 }
@@ -37,17 +37,18 @@ function motorUp(){if(para>=5000){para-=5000;maxHiz+=20;mesaj("Motor Güçlendir
 function isAl(){let s=document.getElementById("sehirSec").value;kalanKm=Math.floor(20+Math.random()*60);odul=kalanKm*180;hedefAd=s.split("-")[0].trim();document.getElementById("yuk").innerText=s.split("-")[1];document.getElementById("hedef").innerText=hedefAd;mesaj("Yük Alındı! Hedef: "+hedefAd);}
 onkeydown=e=>{keys[e.code]=true;if(e.code==="KeyH")korna();if(e.code==="KeyC")kokpit=!kokpit;if(e.code==="KeyE"&&para>=500){para-=500;mazot=100;mesaj("Depo Fullendi! (-500 TL)");}};onkeyup=e=>keys[e.code]=false;
 function loop(){requestAnimationFrame(loop);
-  if((keys["KeyW"]||keys["ArrowUp"])&&mazot>0){hiz=Math.min(hiz+0.025,maxHiz/65);mazot=Math.max(0,mazot-0.01);}else if(keys["KeyS"]||keys["ArrowDown"]){hiz=Math.max(hiz-0.04,-0.4);}else{hiz*=0.985;}
+  if((keys["KeyW"]||keys["ArrowUp"])&&mazot>0){hiz=Math.min(hiz+0.025,maxHiz/65);mazot=Math.max(0,mazot-0.01);}else if(keys["KeyS"]||keys["ArrowDown"]){if(hiz>0.02)hiz*=0.88;else hiz=Math.max(hiz-0.02,-0.35);}else{hiz*=0.985;}
   if(keys["Space"])hiz*=0.9;
   if((keys["KeyA"]||keys["ArrowLeft"])&&Math.abs(hiz)>0.05){tir.position.x=Math.min(8,tir.position.x+0.12);tir.rotation.y=0.06;}
   else if((keys["KeyD"]||keys["ArrowRight"])&&Math.abs(hiz)>0.05){tir.position.x=Math.max(-8,tir.position.x-0.12);tir.rotation.y=-0.06;}else{tir.rotation.y*=0.85;}
   tekerler.forEach(t=>t.rotation.x+=hiz*0.2);
-  objeler.forEach(o=>{o.position.z+=hiz*1.8;if(o.position.z>60)o.position.z=-500;});
-  trafik.forEach(t=>{t.position.z+=(hiz*1.8)-0.45;if(t.position.z>50)t.position.z=-420;if(Math.abs(t.position.z-tir.position.z)<5.5&&Math.abs(t.position.x-tir.position.x)<2.2){hiz=0;t.position.z=-350;para=Math.max(0,para-1000);mesaj("KAZA YAPTINIZ! Tamir: -1.000 TL");}});
+  objeler.forEach(o=>{o.position.z-=hiz*1.8;if(o.position.z<-60)o.position.z=500;});
+  trafik.forEach(t=>{t.position.z-=(hiz*1.8)-0.45;if(t.position.z<-50)t.position.z=420;if(Math.abs(t.position.z-tir.position.z)<5.5&&Math.abs(t.position.x-tir.position.x)<2.2){hiz=0;t.position.z=-350;para=Math.max(0,para-1000);mesaj("KAZA YAPTINIZ! Tamir: -1.000 TL");}});
   if(kalanKm>0&&hiz>0.1){kalanKm-=hiz*0.02;if(kalanKm<=0){kalanKm=0;para+=odul;document.getElementById("sehir").innerText=hedefAd;document.getElementById("yuk").innerText="Yok";mesaj("TESLİMAT TAMAMLANDI! +"+odul+" TL");}}
   document.getElementById("hiz").innerText=Math.round(Math.abs(hiz)*65);document.getElementById("maxHiz").innerText=maxHiz;document.getElementById("mazot").innerText=Math.round(mazot);document.getElementById("para").innerText=para;document.getElementById("mesafe").innerText=Math.ceil(kalanKm);
   if(kokpit){camera.position.set(tir.position.x+0.5,2.7,4.8);camera.lookAt(tir.position.x,2.3,30);}else{camera.position.set(tir.position.x,6.5,-11.5);camera.lookAt(tir.position.x,2.2,12);}
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
 
