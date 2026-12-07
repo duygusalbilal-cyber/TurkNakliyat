@@ -209,13 +209,13 @@ aCtx.fillStyle="#f59e0b";aCtx.fillRect(14,0,6,512);aCtx.fillRect(492,0,6,512);
 const asfaltTex=new THREE.CanvasTexture(aCan);asfaltTex.wrapS=asfaltTex.wrapT=THREE.RepeatWrapping;asfaltTex.repeat.set(1,80);asfaltTex.anisotropy=8;
 const realAsfalt=tl.load("asfalt.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);t.anisotropy=8;});const realAsfaltNor=tl.load("asfalt_nor.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);});const realDag=tl.load("dag.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);});const realCimen=tl.load("cimen.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);});const asfaltMat=new THREE.MeshStandardMaterial({map:realAsfalt,normalMap:realAsfaltNor,roughness:0.78,metalness:0.18});
 
-const etsSegmentler = window.kurEtsSahnesi(scene, asfaltMat, realCimen, binaTex, texMermer); let yolMesafe = 0;
+
 const zemin=new THREE.Mesh(new THREE.PlaneGeometry(1800,1600),new THREE.MeshStandardMaterial({map:realCimen,roughness:0.92}));zemin.rotation.x=-Math.PI/2;zemin.position.y=-0.05;zemin.receiveShadow=true;scene.add(zemin);
 
 // Detaylı Mimari Bina Dokusu & Çatılı/Balkonlu Yapılar + Ağaçlar + Yeşil Karayolu Tabelası
 const bCanvas=document.createElement("canvas");bCanvas.width=256;bCanvas.height=512;const bCtx=bCanvas.getContext("2d");
 bCtx.fillStyle="#273142";bCtx.fillRect(0,0,256,512);for(let y=18;y<490;y+=36){bCtx.fillStyle="#1e293b";bCtx.fillRect(0,y-4,256,4);for(let x=18;x<230;x+=46){bCtx.fillStyle=Math.random()>0.35?"#fef08a":"#090d16";bCtx.fillRect(x,y,28,22);bCtx.strokeStyle="#475569";bCtx.lineWidth=2;bCtx.strokeRect(x,y,28,22);}}
-const binaTex=new THREE.CanvasTexture(bCanvas);
+const binaTex=new THREE.CanvasTexture(bCanvas);const etsSegmentler = window.kurEtsSahnesi(scene, asfaltMat, realCimen, binaTex, texMermer); let yolMesafe = 0;
 
 const tabCanvas=document.createElement("canvas");tabCanvas.width=256;tabCanvas.height=128;const tCtx=tabCanvas.getContext("2d");
 tCtx.fillStyle="#065f46";tCtx.fillRect(0,0,256,128);tCtx.strokeStyle="#fff";tCtx.lineWidth=6;tCtx.strokeRect(6,6,244,116);tCtx.fillStyle="#fff";tCtx.font="bold 26px sans-serif";tCtx.textAlign="center";tCtx.fillText("İSTANBUL - ANKARA",128,55);tCtx.fillText("O-4 OTOYOLU ➔",128,98);
@@ -406,6 +406,7 @@ if(hedefIlObj){
   tir.position.x = eskiX;
 }loop();
 </script></body></html>
+
 
 
 
