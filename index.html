@@ -86,7 +86,7 @@ document.getElementById("trMap").onclick=function(e){
 };
 let para=Number(localStorage.getItem("tn_para"))||50000,mazot=100,hiz=0,maxHiz=Number(localStorage.getItem("tn_maxHiz"))||135,soforSayi=Number(localStorage.getItem("tn_sofor"))||1,kamMod=0,farAcik=true,silecekAcik=false,havaMod=0,saat=10.5,kalanKm=0,toplamKm=0,odul=0,hedefAd="",mevcutSehir="34 İstanbul",dorseTip="frigo",keys={},direksiyon=0,sesAktif=false,osc1,gain1;
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x60a5fa);scene.fog=new THREE.FogExp2(0x7dd3fc,0.0016);
+const tl=new THREE.TextureLoader();const scene=new THREE.Scene();scene.background=new THREE.Color(0x60a5fa);scene.fog=new THREE.FogExp2(0x7dd3fc,0.0016);
 const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,0.1,850);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
 
@@ -207,7 +207,7 @@ aCtx.fillStyle="#1c222d";aCtx.fillRect(0,0,512,512);
 for(let i=0;i<14000;i++){aCtx.fillStyle=Math.random()>0.5?"#11161d":"#2d3545";aCtx.fillRect(Math.random()*512,Math.random()*512,2,2);}
 aCtx.fillStyle="#f59e0b";aCtx.fillRect(14,0,6,512);aCtx.fillRect(492,0,6,512);
 const asfaltTex=new THREE.CanvasTexture(aCan);asfaltTex.wrapS=asfaltTex.wrapT=THREE.RepeatWrapping;asfaltTex.repeat.set(1,80);asfaltTex.anisotropy=8;
-const tl=new THREE.TextureLoader();const realAsfalt=tl.load("asfalt.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);t.anisotropy=8;});const realAsfaltNor=tl.load("asfalt_nor.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);});const realDag=tl.load("dag.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);});const realCimen=tl.load("cimen.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);});const asfaltMat=new THREE.MeshStandardMaterial({map:realAsfalt,normalMap:realAsfaltNor,roughness:0.78,metalness:0.18});
+const realAsfalt=tl.load("asfalt.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);t.anisotropy=8;});const realAsfaltNor=tl.load("asfalt_nor.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);});const realDag=tl.load("dag.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);});const realCimen=tl.load("cimen.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);});const asfaltMat=new THREE.MeshStandardMaterial({map:realAsfalt,normalMap:realAsfaltNor,roughness:0.78,metalness:0.18});
 
 const yol=new THREE.Mesh(new THREE.PlaneGeometry(30,1600),asfaltMat);yol.rotation.x=-Math.PI/2;yol.receiveShadow=true;scene.add(yol);
 // Yüksek Kaldırımlar ve Çelik Bariyer
@@ -377,6 +377,7 @@ if(hedefIlObj){
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
 
 
 
