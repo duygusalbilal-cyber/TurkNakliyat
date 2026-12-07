@@ -12,7 +12,7 @@ button,select{padding:7px;margin-top:5px;width:100%;border-radius:6px;border:non
 .st{display:inline-block;background:rgba(0,0,0,0.45);padding:2px 7px;border-radius:5px;margin:2px 0;font-weight:bold;color:#38bdf8}
 .row{display:flex;gap:5px}
 </style>
-<script src="three.min.js"></script></head><body>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script></head><body>
 <div id="hud" class="p"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="color:#10b981;font-size:14px">🚛 TÜRK NAKLİYAT NEXT-GEN 3D</b><span class="st" id="saatGoster">12:00 ☀️</span></div>
 Hız: <span class="st"><span id="hiz">0</span>/<span id="maxHiz">135</span> km/s</span> Vites: <span class="st" id="vites">N</span> Devir: <span class="st"><span id="rpm">800</span></span><br>
 Mazot: <span class="st">%<span id="mazot">100</span></span> Bakiye: <span class="st" style="color:#4ade80"><span id="para">50000</span> TL</span><br>
@@ -38,7 +38,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x60a5fa);scene.f
 const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,0.1,850);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
 
-const hemi=new THREE.HemisphereLight(0xe0f2fe,0x14532d,0.85);scene.add(hemi);
+const skyGeo=new THREE.SphereGeometry(720,32,20);const skyCan=document.createElement("canvas");skyCan.width=32;skyCan.height=256;const sCtx=skyCan.getContext("2d");const grd=sCtx.createLinearGradient(0,0,0,256);grd.addColorStop(0,"#1e3a8a");grd.addColorStop(0.55,"#3b82f6");grd.addColorStop(0.85,"#93c5fd");grd.addColorStop(1,"#fef3c7");sCtx.fillStyle=grd;sCtx.fillRect(0,0,32,256);const skyMesh=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(skyCan),side:THREE.BackSide,fog:false}));scene.add(skyMesh);const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(26,32),new THREE.MeshBasicMaterial({color:0xfef08a,fog:false}));sunDisc.position.set(110,185,480);sunDisc.lookAt(0,0,0);scene.add(sunDisc);const sunGlow=new THREE.Mesh(new THREE.CircleGeometry(65,32),new THREE.MeshBasicMaterial({color:0xfde047,transparent:true,opacity:0.25,fog:false}));sunGlow.position.copy(sunDisc.position);sunGlow.lookAt(0,0,0);scene.add(sunGlow);const hemi=new THREE.HemisphereLight(0xe0f2fe,0x14532d,0.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfffbeb,1.25);sun.position.set(90,170,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=10;sun.shadow.camera.far=450;const dCam=65;sun.shadow.camera.left=-dCam;sun.shadow.camera.right=dCam;sun.shadow.camera.top=dCam;sun.shadow.camera.bottom=-dCam;scene.add(sun);
 
 // 512x512 Yüksek Çözünürlüklü PBR Asfalt & Şerit Dokusu
@@ -78,7 +78,7 @@ for(let z=-100;z<650;z+=34){
     let yaprak=new THREE.Mesh(new THREE.DodecahedronGeometry(2.3,1),new THREE.MeshStandardMaterial({color:0x166534,roughness:0.8}));yaprak.position.y=4.5;yaprak.castShadow=true;agac.add(yaprak);
     agac.position.set(yon*19.5,0,z+14);scene.add(agac);objeler.push(agac);
 
-    let direk=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.22,10.5),new THREE.MeshStandardMaterial({color:0x475569,metalness:0.7}));direk.position.set(yon*15.5,5.25,z);scene.add(direk);objeler.push(direk);
+    let bDirek=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.95,0.18),new THREE.MeshStandardMaterial({color:0x64748b,metalness:0.8}));bDirek.position.set(yon*14.8,0.47,z);scene.add(bDirek);objeler.push(bDirek);let direk=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.22,10.5),new THREE.MeshStandardMaterial({color:0x475569,metalness:0.7}));direk.position.set(yon*15.5,5.25,z);scene.add(direk);objeler.push(direk);
     let ampul=new THREE.Mesh(new THREE.SphereGeometry(0.35),new THREE.MeshBasicMaterial({color:0x334155}));ampul.position.set(yon*14.5,10.2,z);scene.add(ampul);objeler.push(ampul);sokakIsiklari.push(ampul);
   });
   if(z%136===0){let tab=new THREE.Mesh(new THREE.PlaneGeometry(7.5,3.7),new THREE.MeshStandardMaterial({map:tabTex}));tab.position.set(17.5,6.2,z);tab.rotation.y=Math.PI;scene.add(tab);objeler.push(tab);}
@@ -133,7 +133,7 @@ tir.add(kokpitGroup);
 
 // Krom Jantlı 12 Lastik
 let tekerler=[];[4.9,2.8,-0.8,-2.6,-4.6,-6.4].forEach(z=>[-1.36,1.36].forEach(x=>{let tg=new THREE.Group(),lastik=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.45,24),new THREE.MeshStandardMaterial({color:0x090d16,roughness:0.85}));lastik.rotation.z=Math.PI/2;tg.add(lastik);let jant=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.47,16),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.9,roughness:0.15}));jant.rotation.z=Math.PI/2;tg.add(jant);tg.position.set(x,0.62,z);tir.add(tg);tekerler.push(tg);}));
-tir.position.x=7.2;scene.add(tir);
+const gltfLoader=new THREE.GLTFLoader();gltfLoader.load("truck.glb",gltf=>{const model=gltf.scene;model.scale.set(1.55,1.55,1.55);model.position.set(0,0,3.8);model.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});[kupa,ruzgarlik,burun,panjur,tampon,cam].forEach(m=>m.visible=false);tir.add(model);});tir.position.x=7.2;scene.add(tir);
 
 const pGeo=new THREE.BufferGeometry(),pCount=1800,pPos=new Float32Array(pCount*3);
 for(let i=0;i<pCount*3;i+=3){pPos[i]=(Math.random()-0.5)*140;pPos[i+1]=Math.random()*55;pPos[i+2]=(Math.random()-0.5)*220;}
@@ -201,6 +201,8 @@ function loop(){requestAnimationFrame(loop);
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
+
 
 
 
