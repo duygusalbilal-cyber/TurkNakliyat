@@ -116,9 +116,9 @@ const far2=far1.clone();far2.position.x=0.95;far2.target.position.x=0.95;tir.add
 
 // Detaylı İç Kokpit (Torpido, Vites Kolu, GPS Ekranı, Direksiyon & Silecekler)
 const kokpitGroup=new THREE.Group();
-const torpido=new THREE.Mesh(new THREE.BoxGeometry(2.58,0.74,0.88),new THREE.MeshStandardMaterial({color:0x0f172a,roughness:0.6}));torpido.position.set(0,1.95,4.9);kokpitGroup.add(torpido);
-const gpsEkran=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,0.05),new THREE.MeshBasicMaterial({color:0x0284c7}));gpsEkran.position.set(0.05,2.38,4.68);gpsEkran.rotation.y=-0.25;kokpitGroup.add(gpsEkran);
-const direksiyonMesh=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.036,14,28),new THREE.MeshStandardMaterial({color:0x020617,roughness:0.4}));direksiyonMesh.position.set(0.55,2.25,4.52);direksiyonMesh.rotation.x=-0.4;kokpitGroup.add(direksiyonMesh);
+const torpido=new THREE.Mesh(new THREE.BoxGeometry(2.58,0.74,0.88),new THREE.MeshStandardMaterial({color:0x0f172a,roughness:0.6}));torpido.position.set(0,2.22,5.15);kokpitGroup.add(torpido);
+const gpsEkran=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,0.05),new THREE.MeshBasicMaterial({color:0x0284c7}));gpsEkran.position.set(0.05,2.52,4.95);gpsEkran.rotation.y=-0.25;kokpitGroup.add(gpsEkran);
+const direksiyonMesh=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.036,14,28),new THREE.MeshStandardMaterial({color:0x020617,roughness:0.4}));direksiyonMesh.position.set(0.55,2.45,4.85);direksiyonMesh.rotation.x=-0.4;kokpitGroup.add(direksiyonMesh);
 const silecek1=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.56,0.03),new THREE.MeshBasicMaterial({color:0x000}));silecek1.position.set(0.3,2.38,5.22);kokpitGroup.add(silecek1);
 const silecek2=silecek1.clone();silecek2.position.x=-0.4;kokpitGroup.add(silecek2);
 tir.add(kokpitGroup);
@@ -186,11 +186,12 @@ function loop(){requestAnimationFrame(loop);
   mctx.fillStyle="#facc15";mctx.beginPath();mctx.arc(25+190*oran,46,6,0,Math.PI*2);mctx.fill();
 
   kokpitGroup.visible=(kamMod===1);cam.visible=(kamMod!==1);
-  if(kamMod===1){camera.position.set(tir.position.x+0.55,2.78,4.35);camera.lookAt(tir.position.x+0.45,2.35,35);}
+  if(kamMod===1){camera.position.set(tir.position.x+0.55,2.82,4.25);camera.lookAt(tir.position.x+0.42,2.25,22);}
   else if(kamMod===2){camera.position.set(tir.position.x-4.2,3.4,7.8);camera.lookAt(tir.position.x,2.0,-3.0);}
   else if(kamMod===3){camera.position.set(tir.position.x+10.5,8.5,-8.5);camera.lookAt(tir.position.x,2.2,4.0);}
   else{camera.position.set(tir.position.x,6.8,-13.5);camera.lookAt(tir.position.x,2.3,15);}
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
 
