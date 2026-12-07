@@ -1,138 +1,181 @@
-﻿<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Türk Nakliyat 3D - Ultra Realistic</title>
+﻿<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Türk Nakliyat 3D - ETS Edition</title>
 <style>
-*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;background:#0a0f1c;font-family:'Segoe UI',sans-serif;color:#fff}
-.p{position:fixed;background:linear-gradient(135deg,rgba(15,23,42,0.9),rgba(30,41,59,0.85));backdrop-filter:blur(8px);padding:14px;border-radius:12px;font-size:13px;z-index:10;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
-#hud{top:14px;left:14px;border:1px solid rgba(0,230,118,0.5);width:350px}
-#menu{top:14px;right:14px;border:1px solid rgba(56,189,248,0.5);width:260px}
-#garaj{bottom:14px;right:14px;border:1px solid rgba(251,146,60,0.5);width:260px}
-#nav{bottom:14px;left:14px;border:1px solid rgba(168,85,247,0.5);width:260px}
-#uyari{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.95);padding:14px 28px;border-radius:10px;border:2px solid #facc15;font-weight:bold;font-size:16px;display:none;z-index:20;box-shadow:0 0 25px rgba(250,204,21,0.4)}
-button,select{padding:8px;margin-top:6px;width:100%;border-radius:6px;border:none;font-weight:bold;cursor:pointer;transition:0.2s}
-.g{background:#10b981;color:#000}.g:hover{background:#34d399}.o{background:#f59e0b;color:#000}.b{background:#0ea5e9;color:#fff}
-.stat{display:inline-block;background:rgba(0,0,0,0.4);padding:3px 8px;border-radius:5px;margin:2px 0;font-weight:bold;color:#38bdf8}
+*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;background:#050811;font-family:'Segoe UI',sans-serif;color:#f8fafc}
+.p{position:fixed;background:linear-gradient(145deg,rgba(10,15,28,0.92),rgba(20,30,50,0.88));backdrop-filter:blur(10px);padding:12px;border-radius:12px;font-size:12.5px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+#hud{top:12px;left:12px;border:1px solid rgba(16,185,129,0.55);width:365px}
+#menu{top:12px;right:12px;border:1px solid rgba(56,189,248,0.55);width:265px}
+#garaj{bottom:12px;right:12px;border:1px solid rgba(245,158,11,0.55);width:265px}
+#nav{bottom:12px;left:12px;border:1px solid rgba(168,85,247,0.55);width:270px}
+#uyari{position:fixed;top:14%;left:50%;transform:translateX(-50%);background:rgba(9,13,22,0.95);padding:12px 26px;border-radius:10px;border:2px solid #facc15;font-weight:bold;font-size:15px;display:none;z-index:30;box-shadow:0 0 25px rgba(250,204,21,0.45)}
+button,select{padding:7px;margin-top:5px;width:100%;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:12px;transition:0.2s}
+.g{background:#10b981;color:#022c22}.g:hover{background:#34d399}.o{background:#f59e0b;color:#271300}.b{background:#0ea5e9;color:#fff}.s{background:#334155;color:#fff}
+.st{display:inline-block;background:rgba(0,0,0,0.45);padding:2px 7px;border-radius:5px;margin:2px 0;font-weight:bold;color:#38bdf8}
+.row{display:flex;gap:5px}
 </style>
 <script src="three.min.js"></script></head><body>
-<div id="hud" class="p"><div style="font-size:15px;font-weight:bold;color:#10b981;margin-bottom:4px">🚛 TÜRK NAKLİYAT 3D ULTRA</div>
-Hız: <span class="stat"><span id="hiz">0</span>/<span id="maxHiz">135</span> km/s</span> Vites: <span class="stat" id="vites">N</span> Mazot: <span class="stat">%<span id="mazot">100</span></span><br>
-Bakiye: <span class="stat" style="color:#4ade80"><span id="para">50000</span> TL</span> Konum: <span class="stat" id="sehir">34 İstanbul</span><br>
+<div id="hud" class="p"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="color:#10b981;font-size:14px">🚛 TÜRK NAKLİYAT ETS EDITION</b><span class="st" id="saatGoster">12:00 ☀️</span></div>
+Hız: <span class="st"><span id="hiz">0</span>/<span id="maxHiz">135</span> km/s</span> Vites: <span class="st" id="vites">N</span> Devir: <span class="st"><span id="rpm">800</span></span><br>
+Mazot: <span class="st">%<span id="mazot">100</span></span> Bakiye: <span class="st" style="color:#4ade80"><span id="para">50000</span> TL</span><br>
+Konum: <span class="st" id="sehir">34 İstanbul</span> Filo: <span class="st"><span id="soforSayi">1</span> Şoför (+<span id="pasifGelir">0</span> TL/dk)</span><br>
 Görev: <span id="yuk" style="color:#facc15">Boş</span> ➔ <span id="hedef" style="color:#facc15">Yok</span> (<span id="mesafe">0</span> km)<br>
-<div style="font-size:11px;color:#94a3b8;margin-top:5px">W: Gaz | S: Fren/Geri | A-D: Yön | C: Kokpit | L: Far | H: Korna | E: Benzin</div></div>
-<div id="nav" class="p"><b>🗺️ CANLI NAVİGASYON & RADAR</b><canvas id="mini" width="230" height="90" style="background:#091526;border-radius:8px;margin-top:6px;border:1px solid #1e293b"></canvas></div>
-<div id="menu" class="p"><b>📦 81 İL NAKLİYAT BORSASI</b><select id="sehirSec"></select><button class="g" onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button><button class="b" onclick="kokpit=!kokpit">🎥 KAMERA: DIŞ / İÇ KOKPİT (C)</button></div>
+<div style="font-size:11px;color:#94a3b8;margin-top:4px">W-S: Gaz/Fren | A-D: Yön | C: Kokpit | L: Far | V: Silecek | H: Korna | E: Benzin</div></div>
+<div id="nav" class="p"><div style="display:flex;justify-content:space-between"><b>🗺️ TÜRKİYE GPS & RADAR</b><span id="havaBilgi" style="color:#38bdf8">Açık</span></div><canvas id="mini" width="242" height="92" style="background:#071120;border-radius:8px;margin-top:5px;border:1px solid #1e293b"></canvas></div>
+<div id="menu" class="p"><b>📦 81 İL NAKLİYAT & ATMOSFER</b><select id="sehirSec"></select><button class="g" onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button>
+<div class="row"><button class="b" onclick="kokpit=!kokpit">🎥 KOKPİT (C)</button><button class="s" onclick="havaDegis()">🌦️ HAVA / ZAMAN</button></div>
+<button class="o" onclick="soforAl()">👨‍✈️ ŞOFÖR & TIR AL (15.000 TL)</button></div>
 <div id="garaj" class="p"><b>🔧 ÇEKİCİ & DORSE GARAJI</b><select id="renkSec" onchange="kupaMat.color.set(this.value)"><option value="#dc2626">Çekici: Ateş Kırmızısı</option><option value="#1d4ed8">Çekici: Gece Mavisi</option><option value="#18181b">Çekici: Mat Siyah</option><option value="#eab308">Çekici: Sarı</option><option value="#f8fafc">Çekici: İnci Beyazı</option></select>
 <select id="dorseSec" onchange="dorseDegis(this.value)"><option value="frigo">Dorse: Soğuk Hava Frigo (1.2x)</option><option value="tanker">Dorse: Akaryakıt Tankeri (1.4x)</option><option value="konteyner">Dorse: İhracat Konteyneri (1.6x)</option></select>
-<button class="o" onclick="motorUp()">⚡ MOTOR GÜÇLENDİR (5.000 TL)</button><button class="g" onclick="korna()">📯 ÇİFT TON HAVALI KORNA (H)</button></div>
+<div class="row"><button class="o" onclick="motorUp()">⚡ MOTOR (+20 KM/S)</button><button class="g" onclick="korna()">📯 KORNA (H)</button></div></div>
 <div id="uyari"></div>
 <script>
 const iller=["01 Adana - Tekstil & Pamuk","06 Ankara - Savunma & Mobilya","07 Antalya - Yaş Sebze Meyve","16 Bursa - Otomotiv Parçası","21 Diyarbakır - Tarım & Mermer","25 Erzurum - Et & İnşaat","27 Gaziantep - Gıda & Halı","34 İstanbul - İthal Elektronik","35 İzmir - İhracat Konteyner","42 Konya - Tahıl & Makine","53 Rize - Yaş/Kuru Çay","55 Samsun - Liman Kargosu","61 Trabzon - Fındık & Konteyner","65 Van - Sınır Ticareti"];
 for(let i=1;i<=81;i++)if(!iller.some(x=>x.startsWith(String(i).padStart(2,'0'))))iller.push(String(i).padStart(2,'0')+" İl Merkezi - Ticari Kargo");
 iller.sort().forEach(s=>{let o=document.createElement("option");o.text=s;document.getElementById("sehirSec").add(o);});
-let para=Number(localStorage.getItem("tn_para"))||50000,mazot=100,hiz=0,maxHiz=Number(localStorage.getItem("tn_maxHiz"))||135,kokpit=false,farAcik=true,kalanKm=0,toplamKm=0,odul=0,hedefAd="",mevcutSehir="34 İstanbul",dorseTip="frigo",keys={},direksiyon=0;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x60a5fa);scene.fog=new THREE.FogExp2(0x7dd3fc,0.0022);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,700);
+
+let para=Number(localStorage.getItem("tn_para"))||50000,mazot=100,hiz=0,maxHiz=Number(localStorage.getItem("tn_maxHiz"))||135,soforSayi=Number(localStorage.getItem("tn_sofor"))||1,kokpit=false,farAcik=true,silecekAcik=false,havaMod=0,saat=12.0,kalanKm=0,toplamKm=0,odul=0,hedefAd="",mevcutSehir="34 İstanbul",dorseTip="frigo",keys={},direksiyon=0,sesAktif=false,osc1,gain1;
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x60a5fa);scene.fog=new THREE.FogExp2(0x7dd3fc,0.0018);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,800);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe0f2fe,0x14532d,0.9));
-const sun=new THREE.DirectionalLight(0xfffbeb,1.1);sun.position.set(80,150,60);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 
-// 4 Şeritli Otoyol, Emniyet Şeritleri ve Orta Bariyer
-const yol=new THREE.Mesh(new THREE.PlaneGeometry(28,1400),new THREE.MeshStandardMaterial({color:0x1e293b,roughness:0.85}));yol.rotation.x=-Math.PI/2;yol.receiveShadow=true;scene.add(yol);
-const zemin=new THREE.Mesh(new THREE.PlaneGeometry(1600,1400),new THREE.MeshStandardMaterial({color:0x166534,roughness:0.95}));zemin.rotation.x=-Math.PI/2;zemin.position.y=-0.06;scene.add(zemin);
-const ortaBariyer=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.9,1400),new THREE.MeshStandardMaterial({color:0x94a3b8,metalness:0.6}));ortaBariyer.position.set(0,0.45,200);scene.add(ortaBariyer);
+const hemi=new THREE.HemisphereLight(0xe0f2fe,0x14532d,0.9);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfffbeb,1.15);sun.position.set(80,160,60);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 
-// Pencereli Bina Dokusu Üretici
+// PBR Grenli Asfalt Dokusu
+const aCan=document.createElement("canvas");aCan.width=256;aCan.height=256;const aCtx=aCan.getContext("2d");
+aCtx.fillStyle="#1e293b";aCtx.fillRect(0,0,256,256);for(let i=0;i<4000;i++){aCtx.fillStyle=Math.random()>0.5?"#0f172a":"#334155";aCtx.fillRect(Math.random()*256,Math.random()*256,2,2);}
+const asfaltTex=new THREE.CanvasTexture(aCan);asfaltTex.wrapS=asfaltTex.wrapT=THREE.RepeatWrapping;asfaltTex.repeat.set(6,120);
+const asfaltMat=new THREE.MeshStandardMaterial({map:asfaltTex,bumpMap:asfaltTex,bumpScale:0.08,roughness:0.85,metalness:0.1});
+
+const yol=new THREE.Mesh(new THREE.PlaneGeometry(30,1600),asfaltMat);yol.rotation.x=-Math.PI/2;yol.receiveShadow=true;scene.add(yol);
+const zemin=new THREE.Mesh(new THREE.PlaneGeometry(1800,1600),new THREE.MeshStandardMaterial({color:0x166534,roughness:0.95}));zemin.rotation.x=-Math.PI/2;zemin.position.y=-0.06;scene.add(zemin);
+const ortaBariyer=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.95,1600),new THREE.MeshStandardMaterial({color:0x94a3b8,metalness:0.7}));ortaBariyer.position.set(0,0.47,200);scene.add(ortaBariyer);
+
+// Pencereli Gökdelen & Cami Silüetleri
 const bCanvas=document.createElement("canvas");bCanvas.width=128;bCanvas.height=256;const bCtx=bCanvas.getContext("2d");
-bCtx.fillStyle="#334155";bCtx.fillRect(0,0,128,256);for(let y=12;y<240;y+=24)for(let x=12;x<110;x+=26){bCtx.fillStyle=Math.random()>0.3?"#fef08a":"#0f172a";bCtx.fillRect(x,y,16,14);}
-const binaTex=new THREE.CanvasTexture(bCanvas);binaTex.wrapS=binaTex.wrapT=THREE.RepeatWrapping;
+bCtx.fillStyle="#1e293b";bCtx.fillRect(0,0,128,256);for(let y=12;y<240;y+=24)for(let x=12;x<110;x+=26){bCtx.fillStyle=Math.random()>0.3?"#fef08a":"#020617";bCtx.fillRect(x,y,16,14);}
+const binaTex=new THREE.CanvasTexture(bCanvas);
 
-let objeler=[],yapilar=[];
-for(let z=-100;z<600;z+=30){
-  [-6.8,6.8].forEach(sx=>{let s=new THREE.Mesh(new THREE.PlaneGeometry(0.3,12),new THREE.MeshBasicMaterial({color:0xf8fafc}));s.rotation.x=-Math.PI/2;s.position.set(sx,0.02,z);scene.add(s);objeler.push(s);});
+let objeler=[],yapilar=[],sokakIsiklari=[];
+for(let z=-100;z<650;z+=32){
+  [-7.2,7.2].forEach(sx=>{let s=new THREE.Mesh(new THREE.PlaneGeometry(0.32,13),new THREE.MeshBasicMaterial({color:0xf8fafc}));s.rotation.x=-Math.PI/2;s.position.set(sx,0.02,z);scene.add(s);objeler.push(s);});
   [-1,1].forEach(yon=>{
-    let h=18+Math.random()*42,bina=new THREE.Mesh(new THREE.BoxGeometry(16,h,16),new THREE.MeshStandardMaterial({map:binaTex,color:[0xffffff,0xe2e8f0,0xcbd5e1][Math.floor(Math.random()*3)]}));
-    bina.position.set(yon*(28+Math.random()*22),h/2,z);bina.castShadow=true;scene.add(bina);objeler.push(bina);
-    let direk=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.2,9),new THREE.MeshStandardMaterial({color:0x475569}));direk.position.set(yon*14.5,4.5,z);scene.add(direk);objeler.push(direk);
+    let h=20+Math.random()*45,bina=new THREE.Mesh(new THREE.BoxGeometry(17,h,17),new THREE.MeshStandardMaterial({map:binaTex,color:[0xffffff,0xe2e8f0,0xcbd5e1][Math.floor(Math.random()*3)]}));
+    bina.position.set(yon*(30+Math.random()*24),h/2,z);bina.castShadow=true;scene.add(bina);objeler.push(bina);
+    let direk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.22,10),new THREE.MeshStandardMaterial({color:0x475569}));direk.position.set(yon*15.5,5,z);scene.add(direk);objeler.push(direk);
+    let ampul=new THREE.Mesh(new THREE.SphereGeometry(0.35),new THREE.MeshBasicMaterial({color:0x334155}));ampul.position.set(yon*14.5,9.8,z);scene.add(ampul);objeler.push(ampul);sokakIsiklari.push(ampul);
   });
 }
-// HGS Gişesi ve Dinlenme Tesisi Kemeri
-function kemerYap(z,renk,tip){
+
+// 3D Asma Köprü, Tünel ve HGS Kemerleri
+function yapiEkle(z,tip){
   let g=new THREE.Group();
-  let ust=new THREE.Mesh(new THREE.BoxGeometry(30,2.5,2),new THREE.MeshStandardMaterial({color:renk}));ust.position.set(0,8,0);g.add(ust);
-  [-14.5,0,14.5].forEach(x=>{let ay=new THREE.Mesh(new THREE.BoxGeometry(1.2,8,2),new THREE.MeshStandardMaterial({color:0x1e293b}));ay.position.set(x,4,0);g.add(ay);});
+  if(tip==="KOPRU"){
+    [-16,16].forEach(x=>{let kule=new THREE.Mesh(new THREE.BoxGeometry(2.2,38,2.5),new THREE.MeshStandardMaterial({color:0xdc2626,metalness:0.6}));kule.position.set(x,19,0);g.add(kule);});
+    let kiris=new THREE.Mesh(new THREE.BoxGeometry(34,2.5,2.5),new THREE.MeshStandardMaterial({color:0xdc2626}));kiris.position.set(0,28,0);g.add(kiris);
+  }else if(tip==="TUNEL"){
+    let t=new THREE.Mesh(new THREE.CylinderGeometry(16,16,55,20,1,true,0,Math.PI),new THREE.MeshStandardMaterial({color:0x0f172a,side:THREE.DoubleSide}));
+    t.rotation.z=Math.PI/2;t.rotation.y=Math.PI/2;t.position.set(0,0,0);g.add(t);
+  }else{
+    let ust=new THREE.Mesh(new THREE.BoxGeometry(32,2.6,2),new THREE.MeshStandardMaterial({color:tip==="HGS"?0x1d4ed8:0x059669}));ust.position.set(0,8.5,0);g.add(ust);
+    [-15.5,0,15.5].forEach(x=>{let ay=new THREE.Mesh(new THREE.BoxGeometry(1.2,8.5,2),new THREE.MeshStandardMaterial({color:0x1e293b}));ay.position.set(x,4.25,0);g.add(ay);});
+  }
   g.position.z=z;g.userData={tip:tip};scene.add(g);yapilar.push(g);
 }
-kemerYap(180,0x1d4ed8,"HGS");kemerYap(420,0x059669,"TESIS");
-const tir=new THREE.Group(),kupaMat=new THREE.MeshStandardMaterial({color:0xdc2626,metalness:0.5,roughness:0.25});
-const kupa=new THREE.Mesh(new THREE.BoxGeometry(2.7,3.2,2.9),kupaMat);kupa.position.set(0,2.0,3.8);kupa.castShadow=true;tir.add(kupa);
-const burun=new THREE.Mesh(new THREE.BoxGeometry(2.68,1.5,1.2),kupaMat);burun.position.set(0,1.15,5.4);tir.add(burun);
-const panjur=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.1,0.1),new THREE.MeshStandardMaterial({color:0x0f172a,metalness:0.8}));panjur.position.set(0,1.1,6.01);tir.add(panjur);
-const cam=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.15,0.1),new THREE.MeshStandardMaterial({color:0x020617,metalness:0.9,roughness:0.1}));cam.position.set(0,2.6,5.26);tir.add(cam);
-[-1.48,1.48].forEach(x=>{let ayna=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.7,0.25),new THREE.MeshStandardMaterial({color:0x111}));ayna.position.set(x,2.4,4.9);tir.add(ayna);});
-[-1.32,1.32].forEach(x=>{let egzoz=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,3.6),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.9,roughness:0.1}));egzoz.position.set(x,2.3,2.35);tir.add(egzoz);});
+yapiEkle(160,"HGS");yapiEkle(320,"KOPRU");yapiEkle(480,"TUNEL");yapiEkle(620,"TESIS");
+const tir=new THREE.Group(),kupaMat=new THREE.MeshStandardMaterial({color:0xdc2626,metalness:0.55,roughness:0.22});
+const kupa=new THREE.Mesh(new THREE.BoxGeometry(2.75,3.25,2.95),kupaMat);kupa.position.set(0,2.05,3.8);kupa.castShadow=true;tir.add(kupa);
+const ruzgarlik=new THREE.Mesh(new THREE.BoxGeometry(2.7,0.8,2.2),kupaMat);ruzgarlik.position.set(0,3.95,3.4);ruzgarlik.rotation.x=-0.25;tir.add(ruzgarlik);
+const burun=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.5,1.2),kupaMat);burun.position.set(0,1.15,5.4);tir.add(burun);
+const panjur=new THREE.Mesh(new THREE.BoxGeometry(2.15,1.15,0.12),new THREE.MeshStandardMaterial({color:0x090d16,metalness:0.85}));panjur.position.set(0,1.1,6.01);tir.add(panjur);
+const cam=new THREE.Mesh(new THREE.BoxGeometry(2.45,1.18,0.1),new THREE.MeshStandardMaterial({color:0x020617,metalness:0.9,roughness:0.08}));cam.position.set(0,2.62,5.28);tir.add(cam);
+[-1.5,1.5].forEach(x=>{let ayna=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.75,0.25),new THREE.MeshStandardMaterial({color:0x111}));ayna.position.set(x,2.45,4.9);tir.add(ayna);});
+[-1.34,1.34].forEach(x=>{let egzoz=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,3.8),new THREE.MeshStandardMaterial({color:0xf1f5f9,metalness:0.95,roughness:0.08}));egzoz.position.set(x,2.4,2.32);tir.add(egzoz);});
 
 const dorseGroup=new THREE.Group();tir.add(dorseGroup);
 function dorseDegis(t){dorseTip=t;while(dorseGroup.children.length)dorseGroup.remove(dorseGroup.children[0]);
-  if(t==="tanker"){let m=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,9.2,24),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.85,roughness:0.15}));m.rotation.x=Math.PI/2;m.position.set(0,2.2,-2.4);dorseGroup.add(m);}
-  else if(t==="konteyner"){let m=new THREE.Mesh(new THREE.BoxGeometry(2.8,3.5,9.2),new THREE.MeshStandardMaterial({color:0x1d4ed8,roughness:0.5}));m.position.set(0,2.25,-2.4);dorseGroup.add(m);}
-  else{let m=new THREE.Mesh(new THREE.BoxGeometry(2.8,3.6,9.2),new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:0.35}));m.position.set(0,2.3,-2.4);dorseGroup.add(m);let s=new THREE.Mesh(new THREE.BoxGeometry(2.84,0.45,9.22),kupaMat);s.position.set(0,2.3,-2.4);dorseGroup.add(s);}
+  if(t==="tanker"){let m=new THREE.Mesh(new THREE.CylinderGeometry(1.48,1.48,9.4,28),new THREE.MeshStandardMaterial({color:0xf1f5f9,metalness:0.9,roughness:0.12}));m.rotation.x=Math.PI/2;m.position.set(0,2.25,-2.5);dorseGroup.add(m);}
+  else if(t==="konteyner"){let m=new THREE.Mesh(new THREE.BoxGeometry(2.85,3.55,9.4),new THREE.MeshStandardMaterial({color:0x1d4ed8,roughness:0.45}));m.position.set(0,2.3,-2.5);dorseGroup.add(m);}
+  else{let m=new THREE.Mesh(new THREE.BoxGeometry(2.85,3.65,9.4),new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:0.3}));m.position.set(0,2.35,-2.5);dorseGroup.add(m);let s=new THREE.Mesh(new THREE.BoxGeometry(2.88,0.48,9.42),kupaMat);s.position.set(0,2.35,-2.5);dorseGroup.add(s);}
 }dorseDegis("frigo");
 
-const stopSol=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.25,0.1),new THREE.MeshBasicMaterial({color:0x7f1d1d}));stopSol.position.set(-1.0,0.85,-7.02);tir.add(stopSol);
-const stopSag=stopSol.clone();stopSag.position.x=1.0;tir.add(stopSag);
-const far1=new THREE.SpotLight(0xfef9c3,2.5,140,Math.PI/5,0.4);far1.position.set(-0.9,1.1,6.0);far1.target.position.set(-0.9,0,45);tir.add(far1);tir.add(far1.target);
-const far2=far1.clone();far2.position.x=0.9;far2.target.position.x=0.9;tir.add(far2);tir.add(far2.target);
+const stopSol=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.26,0.1),new THREE.MeshBasicMaterial({color:0x7f1d1d}));stopSol.position.set(-1.05,0.85,-7.22);tir.add(stopSol);
+const stopSag=stopSol.clone();stopSag.position.x=1.05;tir.add(stopSag);
+const far1=new THREE.SpotLight(0xfef9c3,2.8,170,Math.PI/4.5,0.45);far1.position.set(-0.95,1.15,6.05);far1.target.position.set(-0.95,0,50);tir.add(far1);tir.add(far1.target);
+const far2=far1.clone();far2.position.x=0.95;far2.target.position.x=0.95;tir.add(far2);tir.add(far2.target);
 
-// Kokpit İçi Torpido & Dönen Direksiyon (Sadece Kokpit Kamerasında Görünür)
+// Kokpit Torpidosu, Dönen Direksiyon ve Çalışan Silecekler
 const kokpitGroup=new THREE.Group();
-const torpido=new THREE.Mesh(new THREE.BoxGeometry(2.5,0.7,0.8),new THREE.MeshStandardMaterial({color:0x1e293b}));torpido.position.set(0,1.95,4.9);kokpitGroup.add(torpido);
-const direksiyonMesh=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.035,12,24),new THREE.MeshStandardMaterial({color:0x090d16}));direksiyonMesh.position.set(0.55,2.25,4.55);direksiyonMesh.rotation.x=-0.4;kokpitGroup.add(direksiyonMesh);
+const torpido=new THREE.Mesh(new THREE.BoxGeometry(2.55,0.72,0.85),new THREE.MeshStandardMaterial({color:0x0f172a}));torpido.position.set(0,1.95,4.9);kokpitGroup.add(torpido);
+const direksiyonMesh=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.036,12,24),new THREE.MeshStandardMaterial({color:0x020617}));direksiyonMesh.position.set(0.55,2.25,4.52);direksiyonMesh.rotation.x=-0.4;kokpitGroup.add(direksiyonMesh);
+const silecek1=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.55,0.03),new THREE.MeshBasicMaterial({color:0x000}));silecek1.position.set(0.3,2.38,5.22);kokpitGroup.add(silecek1);
+const silecek2=silecek1.clone();silecek2.position.x=-0.4;kokpitGroup.add(silecek2);
 tir.add(kokpitGroup);
 
-let tekerler=[];[4.8,2.8,-0.8,-2.6,-4.6,-6.2].forEach(z=>[-1.32,1.32].forEach(x=>{let t=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.42,18),new THREE.MeshStandardMaterial({color:0x0f172a}));t.rotation.z=Math.PI/2;t.position.set(x,0.58,z);tir.add(t);tekerler.push(t);}));
-tir.position.x=6.8;scene.add(tir);
+let tekerler=[];[4.9,2.8,-0.8,-2.6,-4.6,-6.4].forEach(z=>[-1.35,1.35].forEach(x=>{let t=new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.6,0.44,20),new THREE.MeshStandardMaterial({color:0x090d16}));t.rotation.z=Math.PI/2;t.position.set(x,0.6,z);tir.add(t);tekerler.push(t);}));
+tir.position.x=7.2;scene.add(tir);
 
-// Trafik Araçları (Karşı ve Aynı Şerit)
-let trafik=[];for(let i=0;i<6;i++){let g=new THREE.Group(),govde=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.35,4.4),new THREE.MeshStandardMaterial({color:[0xfacc15,0x38bdf8,0xe879f9,0x4ade80,0xf87171][i%5],metalness:0.4}));govde.position.y=0.75;g.add(govde);let seritX=i%2===0?6.8:-6.8;g.position.set(seritX,0,90+i*85);g.userData={yon:seritX>0?1:-1};scene.add(g);trafik.push(g);}
+// Yağmur & Kar Parçacıkları
+const pGeo=new THREE.BufferGeometry(),pCount=1500,pPos=new Float32Array(pCount*3);
+for(let i=0;i<pCount*3;i+=3){pPos[i]=(Math.random()-0.5)*140;pPos[i+1]=Math.random()*55;pPos[i+2]=(Math.random()-0.5)*220;}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+const pMat=new THREE.PointsMaterial({color:0xbae6fd,size:0.28,transparent:true,opacity:0.8});
+const yagis=new THREE.Points(pGeo,pMat);yagis.visible=false;scene.add(yagis);
 
+let trafik=[];for(let i=0;i<7;i++){let g=new THREE.Group(),govde=new THREE.Mesh(new THREE.BoxGeometry(2.15,1.38,4.5),new THREE.MeshStandardMaterial({color:[0xfacc15,0x38bdf8,0xe879f9,0x4ade80,0xf87171][i%5],metalness:0.45}));govde.position.y=0.75;g.add(govde);let seritX=i%2===0?7.2:-7.2;g.position.set(seritX,0,100+i*85);g.userData={yon:seritX>0?1:-1};scene.add(g);trafik.push(g);}
 function mesaj(t){const u=document.getElementById("uyari");u.innerText=t;u.style.display="block";clearTimeout(u.t);u.t=setTimeout(()=>u.style.display="none",2600);}
-function korna(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[195,246].forEach(f=>{let o=a.createOscillator(),g=a.createGain();o.type="sawtooth";o.frequency.value=f;g.gain.value=0.09;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.45);});}catch(e){}}
-function motorUp(){if(para>=5000){para-=5000;maxHiz+=20;localStorage.setItem("tn_para",para);localStorage.setItem("tn_maxHiz",maxHiz);mesaj("Motor Güçlendirildi! Maks Hız: "+maxHiz+" km/s");}}
-function isAl(){let s=document.getElementById("sehirSec").value,c=dorseTip==="konteyner"?1.6:(dorseTip==="tanker"?1.4:1.2);toplamKm=Math.floor(25+Math.random()*65);kalanKm=toplamKm;odul=Math.round(kalanKm*190*c);hedefAd=s.split("-")[0].trim();document.getElementById("yuk").innerText=s.split("-")[1];document.getElementById("hedef").innerText=hedefAd;mesaj("Yük Alındı! Ödül: "+odul+" TL");}
-onkeydown=e=>{keys[e.code]=true;if(e.code==="KeyH")korna();if(e.code==="KeyC")kokpit=!kokpit;if(e.code==="KeyL"){farAcik=!farAcik;far1.intensity=far2.intensity=farAcik?2.5:0;}if(e.code==="KeyE"&&para>=500){para-=500;mazot=100;localStorage.setItem("tn_para",para);mesaj("Depo Fullendi! (-500 TL)");}};onkeyup=e=>keys[e.code]=false;
+function sesBaslat(){if(sesAktif)return;try{const ac=new(window.AudioContext||window.webkitAudioContext)();osc1=ac.createOscillator();gain1=ac.createGain();osc1.type="sawtooth";osc1.frequency.value=42;gain1.gain.value=0.04;osc1.connect(gain1);gain1.connect(ac.destination);osc1.start();sesAktif=true;}catch(e){}}
+function korna(){sesBaslat();try{const a=new(window.AudioContext||window.webkitAudioContext)();[195,246].forEach(f=>{let o=a.createOscillator(),g=a.createGain();o.type="sawtooth";o.frequency.value=f;g.gain.value=0.09;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.45);});}catch(e){}}
+function motorUp(){if(para>=5000){para-=5000;maxHiz+=20;kaydet();mesaj("Motor Güçlendirildi! Maks Hız: "+maxHiz+" km/s");}}
+function soforAl(){if(para>=15000){para-=15000;soforSayi++;kaydet();mesaj("Yeni Şoför & Tır Filoya Katıldı! Pasif Gelir Arttı.");}}
+function havaDegis(){havaMod=(havaMod+1)%3;yagis.visible=havaMod>0;silecekAcik=havaMod>0;pMat.color.setHex(havaMod===1?0x7dd3fc:0xffffff);pMat.size=havaMod===1?0.25:0.45;asfaltMat.roughness=havaMod===1?0.25:0.85;document.getElementById("havaBilgi").innerText=havaMod===0?"Açık":(havaMod===1?"Yağmurlu":"Karlı");mesaj("Hava Durumu: "+document.getElementById("havaBilgi").innerText);}
+function isAl(){sesBaslat();let s=document.getElementById("sehirSec").value,c=dorseTip==="konteyner"?1.6:(dorseTip==="tanker"?1.4:1.2);toplamKm=Math.floor(25+Math.random()*65);kalanKm=toplamKm;odul=Math.round(kalanKm*200*c);hedefAd=s.split("-")[0].trim();document.getElementById("yuk").innerText=s.split("-")[1];document.getElementById("hedef").innerText=hedefAd;mesaj("Yük Alındı! Ödül: "+odul+" TL");}
+function kaydet(){localStorage.setItem("tn_para",Math.round(para));localStorage.setItem("tn_maxHiz",maxHiz);localStorage.setItem("tn_sofor",soforSayi);}
+onkeydown=e=>{sesBaslat();keys[e.code]=true;if(e.code==="KeyH")korna();if(e.code==="KeyC")kokpit=!kokpit;if(e.code==="KeyV")silecekAcik=!silecekAcik;if(e.code==="KeyL"){farAcik=!farAcik;far1.intensity=far2.intensity=farAcik?2.8:0;}if(e.code==="KeyE"&&para>=500){para-=500;mazot=100;kaydet();mesaj("Depo Fullendi! (-500 TL)");}};onkeyup=e=>keys[e.code]=false;
 
 const mctx=document.getElementById("mini").getContext("2d");
 function loop(){requestAnimationFrame(loop);
+  saat=(saat+0.002)%24;let gunIsik=Math.max(0.08,Math.sin((saat/24)*Math.PI));
+  hemi.intensity=0.15+gunIsik*0.75;sun.intensity=gunIsik*1.15;
+  let gok=new THREE.Color(0x050814).lerp(new THREE.Color(havaMod>0?0x475569:0x60a5fa),gunIsik);scene.background=gok;scene.fog.color=gok;
+  sokakIsiklari.forEach(l=>l.material.color.setHex(gunIsik<0.35?0xfef08a:0x334155));
+  document.getElementById("saatGoster").innerText=String(Math.floor(saat)).padStart(2,'0')+":"+String(Math.floor((saat%1)*60)).padStart(2,'0')+(gunIsik>0.35?" ☀️":" 🌙");
+
+  if(soforSayi>1){para+=(soforSayi-1)*0.03;}
   let frenBasili=false;
-  if((keys["KeyW"]||keys["ArrowUp"])&&mazot>0){hiz=Math.min(hiz+0.024,maxHiz/65);mazot=Math.max(0,mazot-0.009);}
+  if((keys["KeyW"]||keys["ArrowUp"])&&mazot>0){hiz=Math.min(hiz+0.025,maxHiz/65);mazot=Math.max(0,mazot-0.008);}
   else if(keys["KeyS"]||keys["ArrowDown"]){frenBasili=true;if(hiz>0.03)hiz*=0.88;else hiz=Math.max(hiz-0.02,-0.35);}
   else{hiz*=0.988;}
   if(keys["Space"]){frenBasili=true;hiz*=0.88;}
   stopSol.material.color.setHex(frenBasili?0xff1744:0x7f1d1d);stopSag.material.color.setHex(frenBasili?0xff1744:0x7f1d1d);
+  if(sesAktif&&osc1){osc1.frequency.value=40+Math.abs(hiz)*42;}
 
-  if((keys["KeyA"]||keys["ArrowLeft"])&&Math.abs(hiz)>0.04){tir.position.x=Math.min(11.5,tir.position.x+0.13);tir.rotation.y=0.05;direksiyon=Math.min(0.8,direksiyon+0.08);}
-  else if((keys["KeyD"]||keys["ArrowRight"])&&Math.abs(hiz)>0.04){tir.position.x=Math.max(-11.5,tir.position.x-0.13);tir.rotation.y=-0.05;direksiyon=Math.max(-0.8,direksiyon-0.08);}
+  if((keys["KeyA"]||keys["ArrowLeft"])&&Math.abs(hiz)>0.04){tir.position.x=Math.min(12.2,tir.position.x+0.13);tir.rotation.y=0.05;direksiyon=Math.min(0.85,direksiyon+0.08);}
+  else if((keys["KeyD"]||keys["ArrowRight"])&&Math.abs(hiz)>0.04){tir.position.x=Math.max(-12.2,tir.position.x-0.13);tir.rotation.y=-0.05;direksiyon=Math.max(-0.85,direksiyon-0.08);}
   else{tir.rotation.y*=0.85;direksiyon*=0.85;}
   direksiyonMesh.rotation.z=direksiyon;
-  tekerler.forEach(t=>t.rotation.x+=hiz*0.22);
+  tekerler.forEach(t=>t.rotation.x+=hiz*0.24);
+  if(silecekAcik){let aci=Math.sin(Date.now()*0.008)*0.65;silecek1.rotation.z=aci;silecek2.rotation.z=aci;}
 
-  objeler.forEach(o=>{o.position.z-=hiz*1.9;if(o.position.z<-100)o.position.z=600;if(o.position.z>600)o.position.z=-100;});
-  yapilar.forEach(y=>{y.position.z-=hiz*1.9;if(y.position.z<-30){y.position.z=550;if(y.userData.tip==="HGS"){if(hiz*65>100){para=Math.max(0,para-1500);mesaj("HGS HIZ CEZASI! -1.500 TL");}else{para=Math.max(0,para-120);mesaj("HGS Geçiş Ücreti: -120 TL");}}else{mesaj("Dinlenme Tesisinden Geçtiniz [E: Yakıt]");}}});
-  trafik.forEach(t=>{t.position.z-=(hiz*1.9)-(t.userData.yon*0.55);if(t.position.z<-60)t.position.z=520;if(t.position.z>540)t.position.z=-50;
-    if(Math.abs(t.position.z-tir.position.z)<6.2&&Math.abs(t.position.x-tir.position.x)<2.3){hiz=0;t.position.z=380;para=Math.max(0,para-1000);mesaj("KAZA YAPTINIZ! Hasar Onarımı: -1.000 TL");}});
+  if(yagis.visible){const arr=yagis.geometry.attributes.position.array;for(let i=1;i<arr.length;i+=3){arr[i]-=(havaMod===1?0.9:0.25);if(arr[i]<0)arr[i]=55;}yagis.geometry.attributes.position.needsUpdate=true;}
+  objeler.forEach(o=>{o.position.z-=hiz*1.95;if(o.position.z<-100)o.position.z=650;if(o.position.z>650)o.position.z=-100;});
+  yapilar.forEach(y=>{y.position.z-=hiz*1.95;if(y.position.z<-40){y.position.z=680;if(y.userData.tip==="HGS"){if(hiz*65>105){para=Math.max(0,para-1500);mesaj("HGS HIZ CEZASI! -1.500 TL");}else{para=Math.max(0,para-120);mesaj("HGS Geçişi: -120 TL");}}else if(y.userData.tip==="TESIS"){mesaj("Dinlenme Tesisi [E: Yakıt Al]");}}});
+  trafik.forEach(t=>{t.position.z-=(hiz*1.95)-(t.userData.yon*0.55);if(t.position.z<-60)t.position.z=540;if(t.position.z>560)t.position.z=-50;
+    if(Math.abs(t.position.z-tir.position.z)<6.4&&Math.abs(t.position.x-tir.position.x)<2.35){hiz=0;t.position.z=400;para=Math.max(0,para-1000);mesaj("KAZA YAPTINIZ! Tamir: -1.000 TL");}});
 
-  if(kalanKm>0&&hiz>0.1){kalanKm-=hiz*0.02;if(kalanKm<=0){kalanKm=0;para+=odul;mevcutSehir=hedefAd;localStorage.setItem("tn_para",para);document.getElementById("sehir").innerText=mevcutSehir;document.getElementById("yuk").innerText="Boş";mesaj("TESLİMAT TAMAMLANDI! +"+odul+" TL Kazandınız!");}}
+  if(kalanKm>0&&hiz>0.1){kalanKm-=hiz*0.02;if(kalanKm<=0){kalanKm=0;para+=odul;mevcutSehir=hedefAd;kaydet();document.getElementById("sehir").innerText=mevcutSehir;document.getElementById("yuk").innerText="Boş";mesaj("TESLİMAT TAMAMLANDI! +"+odul+" TL Kazandınız!");}}
   let kmh=Math.round(Math.abs(hiz)*65);
-  document.getElementById("hiz").innerText=kmh;document.getElementById("maxHiz").innerText=maxHiz;document.getElementById("mazot").innerText=Math.round(mazot);document.getElementById("para").innerText=para;document.getElementById("mesafe").innerText=Math.ceil(kalanKm);
-  document.getElementById("vites").innerText=hiz<-0.02?"R":(kmh===0?"N":Math.min(12,Math.ceil(kmh/12)));
+  document.getElementById("hiz").innerText=kmh;document.getElementById("maxHiz").innerText=maxHiz;document.getElementById("mazot").innerText=Math.round(mazot);document.getElementById("para").innerText=Math.round(para);document.getElementById("mesafe").innerText=Math.ceil(kalanKm);
+  document.getElementById("vites").innerText=hiz<-0.02?"R":(kmh===0?"N":Math.min(12,Math.ceil(kmh/11)));document.getElementById("rpm").innerText=800+((kmh%12)*140);
+  document.getElementById("soforSayi").innerText=soforSayi;document.getElementById("pasifGelir").innerText=(soforSayi-1)*108;
 
-  mctx.clearRect(0,0,230,90);mctx.fillStyle="#0f2942";mctx.fillRect(10,12,210,66);mctx.strokeStyle="#38bdf8";mctx.strokeRect(10,12,210,66);
-  let oran=toplamKm>0?(1-kalanKm/toplamKm):0;mctx.strokeStyle="#10b981";mctx.lineWidth=4;mctx.beginPath();mctx.moveTo(25,45);mctx.lineTo(25+180*oran,45);mctx.stroke();
-  mctx.fillStyle="#facc15";mctx.beginPath();mctx.arc(25+180*oran,45,6,0,Math.PI*2);mctx.fill();
+  mctx.clearRect(0,0,242,92);mctx.fillStyle="#0f2942";mctx.fillRect(10,12,222,68);mctx.strokeStyle="#38bdf8";mctx.strokeRect(10,12,222,68);
+  let oran=toplamKm>0?(1-kalanKm/toplamKm):0;mctx.strokeStyle="#10b981";mctx.lineWidth=4;mctx.beginPath();mctx.moveTo(25,46);mctx.lineTo(25+190*oran,46);mctx.stroke();
+  mctx.fillStyle="#facc15";mctx.beginPath();mctx.arc(25+190*oran,46,6,0,Math.PI*2);mctx.fill();
 
   kokpitGroup.visible=kokpit;
   if(kokpit){camera.position.set(tir.position.x+0.55,2.75,4.2);camera.lookAt(tir.position.x+0.4,2.4,35);}
-  else{camera.position.set(tir.position.x,6.8,-13.5);camera.lookAt(tir.position.x,2.3,14);}
+  else{camera.position.set(tir.position.x,7.0,-13.8);camera.lookAt(tir.position.x,2.3,15);}
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
-
-
