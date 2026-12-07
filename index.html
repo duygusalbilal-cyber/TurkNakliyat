@@ -10,10 +10,10 @@
 button,select{padding:7px;margin-top:5px;width:100%;border-radius:5px;border:none;font-weight:bold;cursor:pointer}
 .gbtn{background:#00e676;color:#000}.obtn{background:#ff9100;color:#000}.bbtn{background:#00b0ff;color:#000}
 </style></head><body>
-<div id="hud"><b>🚛 TÜRK NAKLİYAT ULTIMATE</b><br>Hız: <span id="hiz">0</span>/<span id="maxHiz">130</span> km/s | Mazot: %<span id="mazot">100</span> | Uyku: %<span id="uyku">100</span><br>Bakiye: <span id="para">50000</span> TL | Motor: Sv.<span id="motorSv">1</span><br>Yük: <span id="yuk">Yok</span> -> <span id="hedef">Yok</span> (<span id="mesafe">0</span> km)<br><small>W-A-S-D: Sür | C: Kokpit/Dış | H: Korna | E: Benzin/Dinlen</small></div>
-<div id="nav"><b>🗺️ TÜRKİYE NAVİGASYON HARİTASI</b><canvas id="miniMap" width="242" height="110" style="background:#0d2137;border-radius:6px;margin-top:5px;border:1px solid #1e88e5"></canvas><div id="rotaBilgi" style="font-size:11px;color:#80d8ff;margin-top:3px">Rota: İstanbul -> Beklemede</div></div>
-<div id="menu"><b>81 İL NAKLİYAT BORSASI</b><select id="sehirSec"></select><button class="gbtn" onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button><button class="bbtn" onclick="kameraDegis()">🎥 KAMERA: DIŞ / KOKPİT (C)</button></div>
-<div id="garaj"><b>🔧 DORSE & MODİFİYE GARAJI</b><select id="dorseSec" onchange="dorseTipi=this.value"><option value="tenteli">Dorse: Standart Tenteli (1x)</option><option value="tanker">Dorse: Akaryakıt Tankeri (1.3x)</option><option value="frigo">Dorse: Soğuk Hava Frigo (1.4x)</option><option value="konteyner">Dorse: İhracat Konteyner (1.5x)</option></select><select id="renkSec" onchange="kupaRengi=this.value"><option value="#d32f2f">Kupa: Kırmızı</option><option value="#1976d2">Kupa: Mavi</option><option value="#212121">Kupa: Siyah</option><option value="#fbc02d">Kupa: Sarı</option><option value="#388e3c">Kupa: Yeşil</option></select><button class="obtn" onclick="motorGuclendir()">MOTOR GÜÇLENDİR (5.000 TL)</button><button class="gbtn" onclick="kornaCal()">📯 HAVALI KORNA (H)</button></div>
+<div id="hud" class="panel"><b>🚛 TÜRK NAKLİYAT ULTIMATE</b><br>Hız: <span id="hiz">0</span>/<span id="maxHiz">130</span> km/s | Mazot: %<span id="mazot">100</span> | Uyku: %<span id="uyku">100</span><br>Bakiye: <span id="para">50000</span> TL | Motor: Sv.<span id="motorSv">1</span><br>Yük: <span id="yuk">Yok</span> -> <span id="hedef">Yok</span> (<span id="mesafe">0</span> km)<br><small>W-A-S-D: Sür | C: Kokpit/Dış | H: Korna | E: Benzin/Dinlen</small></div>
+<div id="nav" class="panel"><b>🗺️ TÜRKİYE NAVİGASYON HARİTASI</b><canvas id="miniMap" width="242" height="110" style="background:#0d2137;border-radius:6px;margin-top:5px;border:1px solid #1e88e5"></canvas><div id="rotaBilgi" style="font-size:11px;color:#80d8ff;margin-top:3px">Rota: İstanbul -> Beklemede</div></div>
+<div id="menu" class="panel"><b>81 İL NAKLİYAT BORSASI</b><select id="sehirSec"></select><button class="gbtn" onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button><button class="bbtn" onclick="kameraDegis()">🎥 KAMERA: DIŞ / KOKPİT (C)</button></div>
+<div id="garaj" class="panel"><b>🔧 DORSE & MODİFİYE GARAJI</b><select id="dorseSec" onchange="dorseTipi=this.value"><option value="tenteli">Dorse: Standart Tenteli (1x)</option><option value="tanker">Dorse: Akaryakıt Tankeri (1.3x)</option><option value="frigo">Dorse: Soğuk Hava Frigo (1.4x)</option><option value="konteyner">Dorse: İhracat Konteyner (1.5x)</option></select><select id="renkSec" onchange="kupaRengi=this.value"><option value="#d32f2f">Kupa: Kırmızı</option><option value="#1976d2">Kupa: Mavi</option><option value="#212121">Kupa: Siyah</option><option value="#fbc02d">Kupa: Sarı</option><option value="#388e3c">Kupa: Yeşil</option></select><button class="obtn" onclick="motorGuclendir()">MOTOR GÜÇLENDİR (5.000 TL)</button><button class="gbtn" onclick="kornaCal()">📯 HAVALI KORNA (H)</button></div>
 <div id="uyari"></div><canvas id="c"></canvas>
 <script>
 const c=document.getElementById("c"),ctx=c.getContext("2d"),mc=document.getElementById("miniMap"),mctx=mc.getContext("2d");
@@ -43,7 +43,7 @@ mctx.fillStyle="#ffd600";mctx.beginPath();mctx.arc(35+170*oran,45+20*oran,6,0,Ma
   document.getElementById("rotaBilgi").innerText="Rota: "+mevcutSehir+" -> "+hedefSehir+" (%"+Math.round(oran*100)+")";
 }
 function ciz(){
-  let w=c.width,h=c.height,ufuk=kokpit?h*0.48:h*0.44;
+  let w=c.width,h=c.height,ufuk=h*0.42;
   ctx.fillStyle="#64b5f6";ctx.fillRect(0,0,w,ufuk);
   ctx.fillStyle="#455a64";ctx.beginPath();ctx.moveTo(0,ufuk);for(let x=0;x<=w;x+=120)ctx.lineTo(x,ufuk-35-Math.sin(x*0.01)*30);ctx.lineTo(w,ufuk);ctx.fill();
   ctx.fillStyle="#2e7d32";ctx.fillRect(0,ufuk,w,h-ufuk);
@@ -99,3 +99,4 @@ function loop(){
   ciz();haritaCiz();requestAnimationFrame(loop);
 }loop();
 </script></body></html>
+
