@@ -11,7 +11,7 @@ button,select{padding:8px;margin-top:6px;width:100%;border-radius:6px;border:non
 .g{background:#10b981;color:#000}.g:hover{background:#34d399}.o{background:#f59e0b;color:#000}.b{background:#0ea5e9;color:#fff}
 .stat{display:inline-block;background:rgba(0,0,0,0.4);padding:3px 8px;border-radius:5px;margin:2px 0;font-weight:bold;color:#38bdf8}
 </style>
-<script src="https://unpkg.com"></script></head><body>
+<script src="three.min.js"></script></head><body>
 <div id="hud" class="p"><div style="font-size:15px;font-weight:bold;color:#10b981;margin-bottom:4px">🚛 TÜRK NAKLİYAT 3D ULTRA</div>
 Hız: <span class="stat"><span id="hiz">0</span>/<span id="maxHiz">135</span> km/s</span> Vites: <span class="stat" id="vites">N</span> Mazot: <span class="stat">%<span id="mazot">100</span></span><br>
 Bakiye: <span class="stat" style="color:#4ade80"><span id="para">50000</span> TL</span> Konum: <span class="stat" id="sehir">34 İstanbul</span><br>
@@ -134,4 +134,5 @@ function loop(){requestAnimationFrame(loop);
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
 
