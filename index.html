@@ -25,7 +25,7 @@ Görev: <span id="yuk" style="color:#facc15">Boş</span> ➔ <span id="hedef" st
 <button class="o" onclick="soforAl()">👨‍✈️ ŞOFÖR & TIR AL (15.000 TL)</button></div>
 <div id="garaj" class="p"><b>🔧 ÇEKİCİ & DORSE GARAJI</b><select id="renkSec" onchange="kupaMat.color.set(this.value)"><option value="#dc2626">Çekici: Metalik Kırmızı</option><option value="#1d4ed8">Çekici: Safir Mavisi</option><option value="#18181b">Çekici: Karbon Siyah</option><option value="#eab308">Çekici: Altın Sarısı</option><option value="#f8fafc">Çekici: İnci Beyazı</option></select>
 <select id="dorseSec" onchange="dorseDegis(this.value)"><option value="frigo">Dorse: Soğuk Hava Frigo (1.2x)</option><option value="tanker">Dorse: Krom Akaryakıt Tankeri (1.4x)</option><option value="konteyner">Dorse: İhracat Konteyneri (1.6x)</option></select>
-<div class="row"><button class="o" onclick="motorUp()">⚡ MOTOR (+20 KM/S)</button><button class="g" onclick="korna()">📯 KORNA (H)</button></div></div>
+<div class="row"><button class="o" onclick="motorUp()">⚡ MOTOR (+20 KM/S)</button><button class="g" onclick="korna()">📯 KORNA (H)</button><button class="b" onclick="ezanBaslat()">🕌 EZAN DİNLE</button></div></div>
 <div id="mapModal" class="p" style="display:none;top:50%;left:50%;transform:translate(-50%,-50%);width:760px;height:440px;z-index:40;border:2px solid #38bdf8"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:15px;color:#38bdf8">🗺️ TÜRKİYE 81 İL İNTERAKTİF ROTA HARİTASI (Şehre Tıklayıp Rota Seç)</b><button class="o" style="width:90px;margin:0" onclick="document.getElementById('mapModal').style.display='none'">KAPAT (M)</button></div><canvas id="trMap" width="732" height="355" style="background:#06101f;border-radius:8px;border:1px solid #1e293b;cursor:pointer"></canvas><div id="haritaSecimBilgi" style="margin-top:6px;font-weight:bold;color:#4ade80">Haritada bir il noktasına tıklayarak o şehre nakliye rotası oluşturun!</div></div><div id="uyari"></div>
 <script>
 const iller=["01 Adana - Tekstil & Pamuk","06 Ankara - Savunma & Mobilya","07 Antalya - Yaş Sebze Meyve","16 Bursa - Otomotiv Parçası","21 Diyarbakır - Tarım & Mermer","25 Erzurum - Et & İnşaat","27 Gaziantep - Gıda & Halı","34 İstanbul - İthal Elektronik","35 İzmir - İhracat Konteyner","42 Konya - Tahıl & Makine","53 Rize - Yaş/Kuru Çay","55 Samsun - Liman Kargosu","61 Trabzon - Fındık & Konteyner","65 Van - Sınır Ticareti"];
@@ -132,6 +132,72 @@ function ue5EsyaEkle(z) {
   g.position.z = z; scene.add(g); esyalar.push(g);
 }
 for(let ez=-60; ez<620; ez+=68) ue5EsyaEkle(ez);
+// Ucretsiz CC0 Mermer, Metal ve Ahsap PBR Dokulari
+const texMermer = tl.load("mermer.jpg", t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);});
+const texMetal = tl.load("metal.jpg", t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);});
+const texAhsap = tl.load("ahsap.jpg");
+
+// Gercek Ezan Sesi ve 3D Mesafe Kontrollu Ezan Motoru
+const ezanAudio = new Audio("ezan.mp3"); ezanAudio.volume = 0.65;
+let ezanOkunuyor = false;
+function ezanBaslat() {
+  if (ezanOkunuyor) return;
+  ezanOkunuyor = true;
+  mesaj("🕌 Ezan Okunuyor... (Vakit Geldi / Cami Yakını)");
+  ezanAudio.play().catch(() => {
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      [220, 246.9, 277.2, 293.7, 277.2, 246.9, 220].forEach((f, idx) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = f; g.gain.value = 0.06;
+        o.connect(g); g.connect(ac.destination);
+        o.start(ac.currentTime + idx * 0.7); o.stop(ac.currentTime + (idx + 1) * 0.7);
+      });
+    } catch (e) {}
+  });
+  setTimeout(() => { ezanOkunuyor = false; }, 25000);
+}
+
+// 3D Turk Camisi (Mermer Kubbe, Cifte Minare, Serefe ve Altin Alem)
+const camiler = [];
+function camiInsaEt(x, z) {
+  const cg = new THREE.Group();
+  const mermerMat = new THREE.MeshStandardMaterial({map:texMermer, roughness:0.35, metalness:0.1});
+  const kubbeMat = new THREE.MeshStandardMaterial({color:0x334155, metalness:0.75, roughness:0.25});
+  const altinMat = new THREE.MeshStandardMaterial({color:0xfacc15, metalness:0.9, roughness:0.15});
+
+  const anaGovde = new THREE.Mesh(new THREE.BoxGeometry(18, 12, 18), mermerMat);
+  anaGovde.position.y = 6; anaGovde.castShadow = true; cg.add(anaGovde);
+  const anaKubbe = new THREE.Mesh(new THREE.SphereGeometry(8.5, 24, 16, 0, Math.PI*2, 0, Math.PI/2), kubbeMat);
+  anaKubbe.position.y = 12; cg.add(anaKubbe);
+  const alem = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.35, 2.5), altinMat);
+  alem.position.y = 21.5; cg.add(alem);
+
+  [-10.5, 10.5].forEach(mx => {
+    const minare = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.15, 32, 16), mermerMat);
+    minare.position.set(mx, 16, 7); minare.castShadow = true; cg.add(minare);
+    const serefe = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.3, 1.2, 16), mermerMat);
+    serefe.position.set(mx, 23, 7); cg.add(serefe);
+    const kulah = new THREE.Mesh(new THREE.ConeGeometry(0.95, 5.5, 16), kubbeMat);
+    kulah.position.set(mx, 34.5, 7); cg.add(kulah);
+  });
+  cg.position.set(x, 0, z); scene.add(cg); camiler.push(cg);
+}
+camiInsaEt(-36, 210); camiInsaEt(38, 520);
+
+// UE5 Santiyesi, Konteynerler, Ahsap Sandiklar ve Yanip Sonen Ikaz Lambalari
+const ikazLambalari = [];
+function ue5DetayliEsya(z) {
+  const g = new THREE.Group();
+  const konteyner = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.7, 6.5), new THREE.MeshStandardMaterial({map:texMetal, color:z%2===0?0x1d4ed8:0xb91c1c, metalness:0.6, roughness:0.4}));
+  konteyner.position.set(-19.5, 1.35, 0); konteyner.castShadow = true; g.add(konteyner);
+  const sandik = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), new THREE.MeshStandardMaterial({map:texAhsap, roughness:0.8}));
+  sandik.position.set(18.5, 0.8, 2); sandik.castShadow = true; g.add(sandik);
+  const ikaz = new THREE.Mesh(new THREE.SphereGeometry(0.32), new THREE.MeshBasicMaterial({color:0xf59e0b}));
+  ikaz.position.set(14.2, 1.1, 0); g.add(ikaz); ikazLambalari.push(ikaz);
+  g.position.z = z; scene.add(g); esyalar.push(g);
+}
+for(let uz=40; uz<600; uz+=136) ue5DetayliEsya(uz);
 const hemi=new THREE.HemisphereLight(0xe0f2fe,0x14532d,0.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfffbeb,1.25);sun.position.set(90,170,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=10;sun.shadow.camera.far=450;const dCam=65;sun.shadow.camera.left=-dCam;sun.shadow.camera.right=dCam;sun.shadow.camera.top=dCam;sun.shadow.camera.bottom=-dCam;scene.add(sun);
 
@@ -280,7 +346,10 @@ function loop(){requestAnimationFrame(loop);
   if(silecekAcik){let aci=Math.sin(Date.now()*0.008)*0.65;silecek1.rotation.z=aci;silecek2.rotation.z=aci;}
 
   if(yagis.visible){const arr=yagis.geometry.attributes.position.array;for(let i=1;i<arr.length;i+=3){arr[i]-=(havaMod===1?0.95:0.25);if(arr[i]<0)arr[i]=55;}yagis.geometry.attributes.position.needsUpdate=true;}
-  esyalar.forEach(e=>{e.position.z-=hiz*1.95;if(e.position.z<-80)e.position.z=600;if(e.position.z>600)e.position.z=-80;});objeler.forEach(o=>{o.position.z-=hiz*1.95;if(o.position.z<-100)o.position.z=650;if(o.position.z>650)o.position.z=-100;});
+    camiler.forEach(c=>{c.position.z-=hiz*1.95;if(c.position.z<-80)c.position.z=620;if(Math.abs(c.position.z-tir.position.z)<35)ezanBaslat();});
+  if(Math.abs(saat-13.0)<0.02 || Math.abs(saat-16.5)<0.02 || Math.abs(saat-19.5)<0.02) ezanBaslat();
+  ikazLambalari.forEach(l=>l.visible=(Math.floor(Date.now()/350)%2===0));
+esyalar.forEach(e=>{e.position.z-=hiz*1.95;if(e.position.z<-80)e.position.z=600;if(e.position.z>600)e.position.z=-80;});objeler.forEach(o=>{o.position.z-=hiz*1.95;if(o.position.z<-100)o.position.z=650;if(o.position.z>650)o.position.z=-100;});
   yapilar.forEach(y=>{y.position.z-=hiz*1.95;if(y.position.z<-40){y.position.z=680;if(y.userData.tip==="HGS"){if(hiz*65>105){para=Math.max(0,para-1500);mesaj("HGS HIZ CEZASI! -1.500 TL");}else{para=Math.max(0,para-120);mesaj("HGS Geçişi: -120 TL");}}else if(y.userData.tip==="TESIS"){mesaj("Dinlenme Tesisi [E: Yakıt Al]");}}});
   trafik.forEach(t=>{t.position.z-=(hiz*1.95)-(t.userData.yon*0.55);if(t.position.z<-60)t.position.z=540;if(t.position.z>560)t.position.z=-50;
     if(Math.abs(t.position.z-tir.position.z)<6.4&&Math.abs(t.position.x-tir.position.x)<2.35){hiz=0;t.position.z=400;para=Math.max(0,para-1000);mesaj("KAZA YAPTINIZ! Tamir: -1.000 TL");}});
@@ -308,6 +377,8 @@ if(hedefIlObj){
   renderer.render(scene,camera);
 }loop();
 </script></body></html>
+
+
 
 
 
