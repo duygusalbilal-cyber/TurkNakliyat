@@ -31,10 +31,7 @@ window.guncelleEtsFizikVeKamera = function(params) {
   window.detaylandirTir(tir, dorseGroup, kupaMat);
 
   const zArac = 4.0;
-  const yolX = window.yolEgriX(yolMesafe + zArac);
-  const yolY = window.yolEgimY(yolMesafe + zArac);
-  const ilerideX = window.yolEgriX(yolMesafe + zArac + 14);
-  const ilerideY = window.yolEgimY(yolMesafe + zArac + 14);
+  const pNow = window.yolNoktaAl(yolMesafe + zArac); const pNext = window.yolNoktaAl(yolMesafe + zArac + 14); const yolX = pNow.x, yolY = pNow.y, ilerideX = pNext.x, ilerideY = pNext.y;
 
   const egimPitch = -Math.atan2(ilerideY - yolY, 14);
   const virajYaw = Math.atan2(ilerideX - yolX, 14);
@@ -78,3 +75,4 @@ window.guncelleEtsFizikVeKamera = function(params) {
     camera.lookAt(dunyaX + (ilerideX - yolX) * 0.7, tir.position.y + 2.35 + (ilerideY - yolY) * 0.85, 19);
   }
 };
+
