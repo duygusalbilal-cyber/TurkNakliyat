@@ -252,7 +252,7 @@ tir.add(kokpitGroup);
 
 // Krom Jantlı 12 Lastik
 let tekerler=[];[4.9,2.8,-0.8,-2.6,-4.6,-6.4].forEach(z=>[-1.36,1.36].forEach(x=>{let tg=new THREE.Group(),lastik=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.45,24),new THREE.MeshStandardMaterial({color:0x090d16,roughness:0.85}));lastik.rotation.z=Math.PI/2;tg.add(lastik);let jant=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.47,16),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.9,roughness:0.15}));jant.rotation.z=Math.PI/2;tg.add(jant);tg.position.set(x,0.62,z);tir.add(tg);tekerler.push(tg);}));
-const gltfLoader=new THREE.GLTFLoader();gltfLoader.load("truck.glb",gltf=>{const model=gltf.scene;model.scale.set(1.55,1.55,1.55);model.position.set(0,0,3.8);model.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});[kupa,ruzgarlik,burun,panjur,tampon,cam].forEach(m=>m.visible=false);tir.add(model);});tir.position.x=7.2;scene.add(tir);
+[kupa,ruzgarlik,burun,panjur,tampon,cam].forEach(m=>m.visible=false);tir.add(model);});tir.position.x=7.2;scene.add(tir);
 
 const pGeo=new THREE.BufferGeometry(),pCount=1800,pPos=new Float32Array(pCount*3);
 for(let i=0;i<pCount*3;i+=3){pPos[i]=(Math.random()-0.5)*140;pPos[i+1]=Math.random()*55;pPos[i+2]=(Math.random()-0.5)*220;}
@@ -357,6 +357,7 @@ if(hedefIlObj){
   tir.position.x = eskiX;
 }loop();
 </script></body></html>
+
 
 
 
