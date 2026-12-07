@@ -209,7 +209,7 @@ aCtx.fillStyle="#f59e0b";aCtx.fillRect(14,0,6,512);aCtx.fillRect(492,0,6,512);
 const asfaltTex=new THREE.CanvasTexture(aCan);asfaltTex.wrapS=asfaltTex.wrapT=THREE.RepeatWrapping;asfaltTex.repeat.set(1,80);asfaltTex.anisotropy=8;
 const realAsfalt=tl.load("asfalt.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);t.anisotropy=8;});const realAsfaltNor=tl.load("asfalt_nor.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,90);});const realDag=tl.load("dag.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);});const realCimen=tl.load("cimen.jpg",t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);});const asfaltMat=new THREE.MeshStandardMaterial({map:realAsfalt,normalMap:realAsfaltNor,roughness:0.78,metalness:0.18});
 
-const objeler=[], sokakIsiklari=[]; const etsSegmentler = window.kurEtsSahnesi(scene, asfaltMat, realCimen, binaTex, texMermer); let yolMesafe = 0;
+const etsSegmentler = window.kurEtsSahnesi(scene, asfaltMat, realCimen, binaTex, texMermer); let yolMesafe = 0;
 const zemin=new THREE.Mesh(new THREE.PlaneGeometry(1800,1600),new THREE.MeshStandardMaterial({map:realCimen,roughness:0.92}));zemin.rotation.x=-Math.PI/2;zemin.position.y=-0.05;zemin.receiveShadow=true;scene.add(zemin);
 
 // Detaylı Mimari Bina Dokusu & Çatılı/Balkonlu Yapılar + Ağaçlar + Yeşil Karayolu Tabelası
@@ -406,6 +406,7 @@ if(hedefIlObj){
   tir.position.x = eskiX;
 }loop();
 </script></body></html>
+
 
 
 
