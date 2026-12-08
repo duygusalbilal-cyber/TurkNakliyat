@@ -36,7 +36,7 @@
   // Ufukta Karli Dag Silsilesi
   for(let i=0;i<20;i++){const h=65+Math.random()*65,r=55+Math.random()*45,ang=(i/20)*Math.PI*2;const dg=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),new THREE.MeshStandardMaterial({color:0x334155,roughness:0.9}));dg.position.set(Math.cos(ang)*520,h/2-4,Math.sin(ang)*520+260);scn.add(dg);const kr=new THREE.Mesh(new THREE.ConeGeometry(r*0.36,h*0.36,7),new THREE.MeshStandardMaterial({color:0xf8fafc}));kr.position.set(dg.position.x,h*0.82-4,dg.position.z);scn.add(kr);}
 
-  const objs=[];
+  const objs=[];const tonEsya=window.ekleTonlarcaEsya?window.ekleTonlarcaEsya(scn,"surus"):[];
   for(let z=-80;z<880;z+=26){
     [-7.2,7.2].forEach(sx=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(0.32,12),new THREE.MeshBasicMaterial({color:0xffffff}));s.rotation.x=-Math.PI/2;s.position.set(sx,0.02,z);scn.add(s);objs.push(s);});
     [-1,1].forEach(y=>{
@@ -89,7 +89,7 @@
     dir.rotation.z=dirAci;
     tekerler.forEach((t,i)=>{t.rotation.x+=hiz*0.28;if(i<4)t.rotation.y=dirAci*0.45;});
     aDiff.offset.y-=hiz*0.07;aNor.offset.y-=hiz*0.07;
-    objs.forEach(o=>{o.position.z-=hiz*2.2;if(o.position.z<-80)o.position.z=880;});
+    tonEsya.forEach(e=>{e.position.z-=hiz*2.2;if(e.position.z<-80)e.position.z=860;});objs.forEach(o=>{o.position.z-=hiz*2.2;if(o.position.z<-80)o.position.z=880;});
     if(tirObj.hedef&&hiz>0.1)tirObj.ilerleme=Math.min(0.99,tirObj.ilerleme+hiz*0.0004);
 document.getElementById("drvHiz").innerText=Math.round(Math.abs(hiz)65)+" km/s";
 kokpitG.visible=kokpit;onCam.visible=!kokpit;
@@ -98,3 +98,4 @@ else{cam.position.set(truck.position.x-1.6,5.8,-13.2);cam.lookAt(truck.position.
 rnd.render(scn,cam);
 }drvLoop();
 };
+

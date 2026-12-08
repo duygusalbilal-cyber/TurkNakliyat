@@ -20,7 +20,7 @@
   window.onmouseup=e=>{if(drag&&!moved&&e.target===renderer.domElement){ms.x=(e.clientX/innerWidth)*2-1;ms.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(ms,camera);const h=ray.intersectObjects(Object.values(sehirObj).map(o=>o.pin));if(h.length>0)onSehirTikla(h[0].object.userData.il);}drag=false;};
   window.onmousemove=e=>{if(drag){const dx=e.clientX-px,dy=e.clientY-py;if(Math.hypot(dx,dy)>4)moved=true;panX=Math.max(-45,Math.min(45,panX-dx*(camDist*0.0014)));panZ=Math.max(-22,Math.min(26,panZ-dy*(camDist*0.0014)));px=e.clientX;py=e.clientY;return;}if(e.target!==renderer.domElement)return;ms.x=(e.clientX/innerWidth)*2-1;ms.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(ms,camera);const h=ray.intersectObjects(Object.values(sehirObj).map(o=>o.pin));hoverId=h.length>0?h[0].object.userData.il[0]:null;};
   renderer.domElement.onwheel=e=>{camDist=Math.max(22,Math.min(95,camDist+e.deltaY*0.035));};
-  const tirG=new THREE.Group(),rotaG=new THREE.Group();scene.add(tirG);scene.add(rotaG);
+  if(window.ekleTonlarcaEsya)window.ekleTonlarcaEsya(scene,"harita");const tirG=new THREE.Group(),rotaG=new THREE.Group();scene.add(tirG);scene.add(rotaG);
   window.guncelle3DHarita=function(subeler,filo){
     const hSet=new Set(filo.filter(t=>t.hedef).flatMap(t=>[t.konum,t.hedef])),mSet=new Set(filo.filter(t=>!t.hedef).map(t=>t.konum));
     window.ILLER.forEach(il=>{const o=sehirObj[il[0]],sv=subeler.includes(il[0]),sf=hSet.has(il[0]),tv=mSet.has(il[0]),gs=sv||sf||tv||hoverId===il[0];o.pin.material.color.setHex(sv?0xfacc15:(sf?0x10b981:(tv?0x38bdf8:0x64748b)));o.pin.scale.setScalar(gs?1.5:0.85);const yd=sv?"s":(sf?"f":(tv?"t":(hoverId===il[0]?"h":"")));if(o.durum!==yd){o.g.remove(o.sp);if(yd){o.sp=rozet(il[1],sv?"#facc15":(sf?"#10b981":"#38bdf8"),sv?"🏢 Şube":(sf?"🚚 Aktif Rota":(tv?"🚛 Müsait Tır":il[4])));o.sp.position.set(0,2.45,0.4);o.g.add(o.sp);}o.durum=yd;}o.sp.visible=gs;});
@@ -29,3 +29,4 @@
   };
   function anim(){requestAnimationFrame(anim);camera.position.lerp(new THREE.Vector3(panX,camDist*0.92,panZ+camDist*0.68),0.15);camera.lookAt(panX,0,panZ);renderer.render(scene,camera);}anim();
 };
+
