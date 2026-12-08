@@ -79,7 +79,7 @@ function cizUI(){
       Şoför: <b>${t.sofor||"Ahmet Yılmaz"}</b> | Durum: <b style="color:${t.hedef?'#38bdf8':'#94a3b8'}">${t.hedef?'Seferde':'Müsait'}</b><br>
       Rota: <b>${k1} ➔ ${k2}</b><br>
       ${t.hedef?`İlerleme: <b>%${Math.round(t.ilerleme*100)}</b> (${kalanKm} km • ~${kalanSaat} sa)<br>Brüt: ${t.odul.toLocaleString()} ₺ | Net Kâr: <b style="color:#4ade80">+${netKar.toLocaleString()} ₺</b>`:`<span style="color:#94a3b8">Yük borsasından sefer ataması bekleniyor</span>`}
-      ${t.bakim<95?`<button class="btnO" onclick="window.tamirEt(${t.id})">🔧 Bakım Yap (4.000 ₺)</button>`:""}</div>`;
+      ${t.bakim<95?`<button class="btnO" onclick="window.tamirEt(${t.id})">🔧 Bakım Yap (4.000 ₺)</button>`:""}<button class="btnB" onclick="window.surusModuAc(state.filo.find(x=>x.id===${t.id}))">🎮 TIRI KENDİN SÜR (2K PBR 3D)</button></div>`;
     });
   }else if(solAktif==="galeri"){
     window.TIR_MODELLER.forEach(m=>{
@@ -134,3 +134,4 @@ setInterval(()=>{
   kaydet();cizUI();
 },500);
 cizUI();
+
