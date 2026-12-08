@@ -35,7 +35,12 @@
 
   const personelG=new THREE.Group(),tirG=new THREE.Group();scene.add(personelG);scene.add(tirG);
 
-  window.guncelle3DHarita=function(subeler,filo,personelList){
+    const odalarG=new THREE.Group();scene.add(odalarG);
+  window.guncelle3DHarita=function(subeler,filo,personelList,odalar){
+    while(odalarG.children.length)odalarG.remove(odalarG.children[0]);
+    if(odalar&&odalar.cagri){const z=new THREE.Mesh(new THREE.BoxGeometry(16,0.4,14),new THREE.MeshStandardMaterial({color:0xbae6fd}));z.position.set(-14,0.1,-21);odalarG.add(z);const d=new THREE.Mesh(new THREE.BoxGeometry(16,4.5,0.5),new THREE.MeshStandardMaterial({color:0x0284c7}));d.position.set(-14,2.3,-28);odalarG.add(d);const lb=etiket("📞 ÇAĞRI MERKEZİ","#38bdf8","+%15 Navlun");lb.position.set(-14,5.6,-23);odalarG.add(lb);}
+    if(odalar&&odalar.gumruk){const z=new THREE.Mesh(new THREE.BoxGeometry(16,0.4,14),new THREE.MeshStandardMaterial({color:0xfef08a}));z.position.set(2,0.1,-21);odalarG.add(z);const d=new THREE.Mesh(new THREE.BoxGeometry(16,4.5,0.5),new THREE.MeshStandardMaterial({color:0xd97706}));d.position.set(2,2.3,-28);odalarG.add(d);const lb=etiket("🛃 GÜMRÜK ODASI","#facc15","+%22 İhracat");lb.position.set(2,5.6,-23);odalarG.add(lb);}
+    if(odalar&&odalar.vip){const z=new THREE.Mesh(new THREE.BoxGeometry(16,0.4,14),new THREE.MeshStandardMaterial({color:0xf5d0fe}));z.position.set(-30,0.1,-21);odalarG.add(z);const d=new THREE.Mesh(new THREE.BoxGeometry(16,4.5,0.5),new THREE.MeshStandardMaterial({color:0x9333ea}));d.position.set(-30,2.3,-28);odalarG.add(d);const lb=etiket("🏆 VIP SALON","#e879f9","+%30 Holding");lb.position.set(-30,5.6,-23);odalarG.add(lb);}
     while(personelG.children.length)personelG.remove(personelG.children[0]);
     (personelList||[]).forEach((p,i)=>{
       const pt=masaNoktalar[i%masaNoktalar.length];
@@ -71,3 +76,4 @@
   renderer.domElement.onwheel=e=>{camDist=Math.max(22,Math.min(80,camDist+e.deltaY*0.03));};
   function anim(){requestAnimationFrame(anim);camera.position.set(panX+Math.sin(camAci)*camDist,camDist*0.76,panZ+Math.cos(camAci)*camDist);camera.lookAt(panX,0,panZ);renderer.render(scene,camera);}anim();
 };
+

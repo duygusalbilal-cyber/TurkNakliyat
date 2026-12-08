@@ -1,4 +1,18 @@
-﻿const YUK_TIPLERI=[{ad:"Elektronik",c:1.25,a:1.05},{ad:"Otomotiv",c:1.2,a:1.15},{ad:"Gıda / Frigo",c:1.3,a:1.1},{ad:"Ağır Yük",c:1.35,a:1.3},{ad:"Tekstil",c:1.1,a:0.95}];
+﻿const DEPARTMANLAR=[
+  {id:"cagri",ad:"📞 Çağrı Merkezi Odası",fiyat:55000,bonus:1.15,aciklama:"Müşteri ağını büyütür, tüm sefer gelirlerini +%15 artırır."},
+  {id:"gumruk",ad:"🛃 Gümrük Müşavirliği Odası",fiyat:75000,bonus:1.22,aciklama:"İthalat/İhracat izinleri açar, sefer gelirlerini +%22 artırır."},
+  {id:"vip",ad:"🏆 VIP Toplantı Salonu",fiyat:95000,bonus:1.30,aciklama:"Holding prestiji sağlar, tüm navlun kazançlarını +%30 artırır."}
+];
+window.odaInsaEt=function(oid){
+  state.odalar=state.odalar||{};const dp=DEPARTMANLAR.find(x=>x.id===oid);
+  if(dp&&!state.odalar[oid]&&state.kasa>=dp.fiyat){state.kasa-=dp.fiyat;state.odalar[oid]=true;state.itibar=Math.min(100,state.itibar+5);kayitEkle("🏗️ "+dp.ad,-dp.fiyat);toast("🏗️ "+dp.ad+" İnşa Edildi!");cizUI();}
+  else toast("❌ Yetersiz Bakiye veya Zaten Kurulu!");
+};
+window.otoSevkiyatToggle=function(){
+  if(!state.personel.some(p=>p.gorev.includes("Sevkiyat"))){toast("⚠️ Otomatik sevkiyat için önce Ofis & İK'dan Sevkiyat Şefi işe alın!");return;}
+  state.otoSevk=!state.otoSevk;toast(state.otoSevk?"🤖 Otomatik Sevkiyat Modu AÇILDI!":"⏸️ Otomatik Sevkiyat Durduruldu.");cizUI();
+};
+const YUK_TIPLERI=[{ad:"Elektronik",c:1.25,a:1.05},{ad:"Otomotiv",c:1.2,a:1.15},{ad:"Gıda / Frigo",c:1.3,a:1.1},{ad:"Ağır Yük",c:1.35,a:1.3},{ad:"Tekstil",c:1.1,a:0.95}];
 const ADAY_HAVUZU=[
   {ad:"Selin Demir",gorev:"Muhasebeci",maas:2500,ucret:25000,renk:0xfacc15,renkStr:"#facc15",etki:"Mazot giderini %15 düşürür, vergi avantajı sağlar."},
   {ad:"Kemal Arslan",gorev:"Sevkiyat Şefi",maas:3000,ucret:32000,renk:0x10b981,renkStr:"#10b981",etki:"Navlun gelirlerini +%18 artırır, seferleri hızlandırır."},
@@ -21,7 +35,7 @@ window.hesaplaSeferFinans=function(km,odul,t,agirlik){
   const muhasebeVar=state.personel.some(p=>p.gorev.includes("Muhasebe")||p.gorev.includes("Mali"));
   const sefVar=state.personel.some(p=>p.gorev.includes("Sevkiyat"));
   const dorseCarp=t.dorse==="tanker"?1.3:(t.dorse==="konteyner"?1.25:(t.dorse==="frigo"?1.18:1.05));
-  const brut=Math.round(odul*dorseCarp*(sefVar?1.18:1.0));
+  const od=state.odalar||{};const odaCarp=(od.cagri?1.15:1)*(od.gumruk?1.22:1)*(od.vip?1.30:1);const brut=Math.round(odul*dorseCarp*(sefVar?1.18:1.0)*odaCarp);
   const yakit=Math.round(km*10.0*t.yakit*(agirlik||1)*(muhasebeVar?0.82:1.0));
   const bakim=Math.round(km*2.2*(muhasebeVar?0.85:1.0));
   const toplamMasraf=yakit+bakim;
@@ -53,14 +67,18 @@ window.krediOde=function(){if(state.kasa>=25000&&state.kredi>0){const od=Math.mi
 function cizUI(){
   document.getElementById("kasa").innerText=Math.round(state.kasa).toLocaleString("tr-TR");document.getElementById("gun").innerText=state.gun;document.getElementById("saat").innerText=String(Math.floor(state.saat)).padStart(2,"0")+":00";document.getElementById("subeSayi").innerText=state.personel.length;document.getElementById("filoSayi").innerText=state.filo.length;document.getElementById("itibar").innerText=state.itibar;
   let sh="";
-  if(solAktif==="filo"){
-    state.filo.forEach(t=>{const k1=window.ILLER[t.konum-1][1],k2=t.hedef?window.ILLER[t.hedef-1][1]:"Peronda",fin=t.hedef?window.hesaplaSeferFinans(t.toplamKm,t.odul,t,t.agirlik):null;
+  if(solAktif==="filo"){const sefVar=state.personel.some(p=>p.gorev.includes("Sevkiyat"));sh+=`<button class="${state.otoSevk?\x27btnG\x27:\x27btnO\x27}" style="margin:0" onclick="window.otoSevkiyatToggle()">🤖 Otomatik Sevkiyat: ${state.otoSevk?\x27AÇIK (Aktif)\x27:\x27KAPALI\x27} ${sefVar?\x27\x27:\x27(Sevkiyat Şefi Gerekli)\x27}</button>`;
+      if(state.otoSevk&&state.personel.some(p=>p.gorev.includes("Sevkiyat"))){
+    const bos=state.filo.find(t=>!t.hedef&&t.bakim>25);
+    if(bos&&state.kontratlar.length>0)window.seferBaslat(state.kontratlar[0].id);
+  }
+  state.filo.forEach(t=>{const k1=window.ILLER[t.konum-1][1],k2=t.hedef?window.ILLER[t.hedef-1][1]:"Peronda",fin=t.hedef?window.hesaplaSeferFinans(t.toplamKm,t.odul,t,t.agirlik):null;
       sh+=`<div class="card"><h4><span>${t.ad}</span><span style="color:${t.bakim>45?'#4ade80':'#ef4444'}">%${Math.round(t.bakim)} Kondisyon</span></h4>Şoför: <b>${t.sofor}</b> | Konum: <b>${k1}</b><br>${t.hedef?`Rota: <b>${k1} ➔ ${k2}</b> (%${Math.round(t.ilerleme*100)})<br>Net Kazanç: <b style="color:#4ade80">+${fin.netKar.toLocaleString()}₺</b>`:`Durum: <b style="color:#38bdf8">Ofis Peronunda Hazır</b>`}${t.bakim<95?`<button class="btnO" onclick="window.tamirEt(${t.id})">🔧 Bakım Yap (3.500₺)</button>`:""}${window.surusModuAc?`<button class="btnB" onclick="window.surusModuAc(state.filo.find(x=>x.id===${t.id}))">🎮 TIRI KENDİN SÜR (3D)</button>`:""}</div>`;});
   }else if(solAktif==="galeri"){
     window.TIR_MODELLER.forEach(m=>{sh+=`<div class="card"><h4><span>${m.ad}</span><span style="color:#4ade80">${m.fiyat.toLocaleString()}₺</span></h4>Hız: <b>${m.hiz}x</b> | Yakıt: <b>${m.yakit}x</b><button class="btnG" onclick="window.tirAl('${m.id}')">SATIN AL & PERONA ÇEK</button></div>`;});
   }else{
     sh+=`<div class="card"><h4>👔 İnsan Kaynakları & Ofis Kadrosu (${state.personel.length} Kişi)</h4>Ofise muhasebeci, sevkiyat şefi ve şoför alarak şirket kârlılığını katlayın.</div>`;
-    ADAY_HAVUZU.forEach((a,i)=>{sh+=`<div class="card"><h4><span>${a.ad} (${a.gorev})</span><span style="color:#facc15">${a.ucret.toLocaleString()}₺</span></h4><span style="font-size:11px;color:#cbd5e1">${a.etki}</span><br><span style="font-size:11px;color:#f87171">Günlük Maaş: -${a.maas.toLocaleString()}₺</span><button class="btnG" onclick="window.personelAl(${i})">İşe Al & Masaya Oturt</button></div>`;});
+    DEPARTMANLAR.forEach(dp=>{const kurulu=state.odalar&&state.odalar[dp.id];sh+=`<div class="card"><h4><span>${dp.ad}</span><span style="color:#38bdf8">${dp.fiyat.toLocaleString()}₺</span></h4><span style="font-size:11px;color:#cbd5e1">${dp.aciklama}</span>${kurulu?`<div style="color:#4ade80;font-weight:bold;margin-top:4px">✅ DEPARTMAN AKTİF</div>`:`<button class="btnB" onclick="window.odaInsaEt(\x27${dp.id}\x27)">🏗️ ODAYI İNŞA ET</button>`}</div>`;});ADAY_HAVUZU.forEach((a,i)=>{sh+=`<div class="card"><h4><span>${a.ad} (${a.gorev})</span><span style="color:#facc15">${a.ucret.toLocaleString()}₺</span></h4><span style="font-size:11px;color:#cbd5e1">${a.etki}</span><br><span style="font-size:11px;color:#f87171">Günlük Maaş: -${a.maas.toLocaleString()}₺</span><button class="btnG" onclick="window.personelAl(${i})">İşe Al & Masaya Oturt</button></div>`;});
   }
   document.getElementById("solIcerik").innerHTML=sh;
 
@@ -74,12 +92,18 @@ function cizUI(){
     if(state.defter.length)sg+=`<div class="card"><h4>Muhasebe Kasa Defteri</h4>`+state.defter.slice(0,7).map(d=>`<div style="display:flex;justify-content:space-between;border-top:1px solid #1e293b;padding-top:4px;margin-top:4px;font-size:11px"><span>G${d.gun}: ${d.metin}</span><b style="color:${d.tutar>=0?'#4ade80':'#f87171'}">${d.tutar>=0?'+':''}${d.tutar.toLocaleString()}₺</b></div>`).join("")+`</div>`;
   }
   document.getElementById("sagIcerik").innerHTML=sg;
-  window.guncelle3DHarita(state.subeler,state.filo,state.personel);
+  window.guncelle3DHarita(state.subeler,state.filo,state.personel,state.odalar);
 }
 
 setInterval(()=>{state.saat+=0.25*oyunHizi;if(state.saat>=24){state.saat=0;state.gun++;const g=state.personel.reduce((s,p)=>s+(p.maas||0),0);state.kasa-=g;kayitEkle("👔 Günlük Personel Maaşları",-g);toast("📅 Gün "+state.gun+" | Personel Maaşları Ödendi: -"+g.toLocaleString()+"₺");}
   const sefHiz=state.personel.some(p=>p.gorev.includes("Sevkiyat"))?1.2:1.0;
+    if(state.otoSevk&&state.personel.some(p=>p.gorev.includes("Sevkiyat"))){
+    const bos=state.filo.find(t=>!t.hedef&&t.bakim>25);
+    if(bos&&state.kontratlar.length>0)window.seferBaslat(state.kontratlar[0].id);
+  }
   state.filo.forEach(t=>{if(t.hedef){t.ilerleme+=(0.025*t.hiz*sefHiz*oyunHizi)*(180/t.toplamKm);t.bakim=Math.max(15,t.bakim-0.05*oyunHizi);if(t.ilerleme>=1){const i1=window.ILLER[t.konum-1][1],i2=window.ILLER[t.hedef-1][1],fin=window.hesaplaSeferFinans(t.toplamKm,t.odul,t,t.agirlik);state.kasa+=fin.netKar;t.konum=t.hedef;t.hedef=null;t.ilerleme=0;state.itibar=Math.min(100,state.itibar+1);kayitEkle(`🚚 ${i1}➔${i2} Net Kâr`,fin.netKar);kontratUret();toast(`✅ ${t.ad} seferi tamamladı! Net Kâr: +${fin.netKar.toLocaleString()}₺`);}}});
   kaydet();cizUI();
 },500);
 cizUI();
+
+
