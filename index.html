@@ -170,3 +170,4 @@ setInterval(()=>{if(!S.s)return;S.n+=S.s*2;if(S.n>=60){S.n=0;S.h++;if(S.h>=24){S
 let drag=0,lx=0,ly=0;ren.domElement.onmousedown=e=>{drag=1;lx=e.clientX;ly=e.clientY};onmouseup=()=>drag=0;onmousemove=e=>{if(drag){cam.position.x-=(e.clientX-lx)*.04;cam.position.z+=(e.clientX-lx)*.04;cam.position.y+=(e.clientY-ly)*.04;lx=e.clientX;ly=e.clientY}};ren.domElement.onwheel=e=>{cam.zoom=Math.min(2.2,Math.max(.5,cam.zoom-e.deltaY*.001));cam.updateProjectionMatrix()};onresize=()=>{const a=innerWidth/innerHeight;cam.left=-D*a;cam.right=D*a;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
 function anim(){requestAnimationFrame(anim);if(S.s>0){hwyTruck.position.x+=.06*S.s;if(hwyTruck.position.x>17)hwyTruck.position.x=-17;fork.position.z+=Math.sin(Date.now()*.003)*.015*S.s;workers.forEach(w=>{const d=w.tx-w.x;if(Math.abs(d)<.1)[w.x,w.tx]=[w.tx,w.x];else{w.x+=Math.sign(d)*.02*S.s;w.m.position.x=w.x}})}ren.render(scene,cam)}anim();
 </script></body></html>
+
