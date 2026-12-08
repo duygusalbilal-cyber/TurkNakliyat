@@ -1,146 +1,33 @@
 ﻿const SOFORLER=["Ahmet Yılmaz","Mehmet Kaya","Mustafa Demir","Hasan Çelik","Ali Şahin","Emre Aydın","Burak Arslan","Murat Koç"];
-let state=JSON.parse(localStorage.getItem("tn_tycoon_v3"))||{
-  kasa:150000,gun:1,saat:8,itibar:50,kredi:0,subeler:[34],ozetler:[],
-  filo:[{id:1,ad:"BMC Tuğra #1",sofor:"Ahmet Yılmaz",model:"bmc",renk:"#dc2626",hiz:1.0,yakit:1.1,konum:34,hedef:null,ilerleme:0,odul:0,yuk:"",toplamKm:0,bakim:100}],
-  kontratlar:[]
-};
+const YUK_TIPLERI=[{ad:"Elektronik",c:1.25,a:1.05},{ad:"Otomotiv",c:1.2,a:1.15},{ad:"Gıda / Frigo",c:1.3,a:1.1},{ad:"Ağır Yük",c:1.35,a:1.3},{ad:"Tekstil",c:1.1,a:0.95}];
+const YOL_OLAYLARI=[{ad:"⚡ Hızlı Otoyol Akışı",h:1.28,m:0},{ad:"🛣️ Otoyol Gişesi",h:0.95,m:450},{ad:"☕ Mola",h:0.82,m:250},{ad:"🚧 Trafik Gecikmesi",h:0.72,m:350}];
+let state=JSON.parse(localStorage.getItem("tn_tycoon_v4"))||{kasa:150000,gun:1,saat:8,itibar:50,kredi:0,subeler:[34],defter:[],filo:[{id:1,ad:"BMC Tuğra #1",sofor:"Ahmet Yılmaz",model:"bmc",renk:"#dc2626",hiz:1,yakit:1.1,konum:34,hedef:null,ilerleme:0,odul:0,yuk:"",agirlik:1,toplamKm:0,bakim:100,olay:"",olayMasraf:0,hizCarp:1,sonKar:0}],kontratlar:[]};
 let oyunHizi=1,solAktif="filo",sagAktif="borsa";
-function kaydet(){localStorage.setItem("tn_tycoon_v3",JSON.stringify(state));}
-function toast(m){const t=document.getElementById("toast");t.innerText=m;t.style.display="block";clearTimeout(t.tm);t.tm=setTimeout(()=>t.style.display="none",3600);}
-
-window.hesaplaSeferFinans=function(km,odul,yakitCarpan){
-  const yakit=Math.round(km*11*yakitCarpan);
-  const soforPay=Math.round(odul*0.12);
-  const bakimPay=Math.round(km*3);
-  const toplamMasraf=yakit+soforPay+bakimPay;
-  const netKar=Math.max(Math.round(odul*0.45),odul-toplamMasraf);
-  return {yakit,soforPay,bakimPay,toplamMasraf,netKar};
-};
-
-function kontratUret(){
-  state.kontratlar=[];
-  for(let i=0;i<6;i++){
-    const basId=state.subeler[Math.floor(Math.random()*state.subeler.length)];
-    let hedId=Math.ceil(Math.random()*81);if(hedId===basId)hedId=(basId%81)+1;
-    const il1=window.ILLER[basId-1],il2=window.ILLER[hedId-1],km=window.mesafeHesapla(il1,il2);
-    const odul=Math.round(km*(52+state.itibar*0.4));
-    state.kontratlar.push({id:Date.now()+i,bas:basId,hed:hedId,km,odul,yuk:il1[4]});
-  }
-}
+function kaydet(){localStorage.setItem("tn_tycoon_v4",JSON.stringify(state));}
+function toast(m){const t=document.getElementById("toast");t.innerText=m;t.style.display="block";clearTimeout(t.tm);t.tm=setTimeout(()=>t.style.display="none",3800);}
+function kayitEkle(metin,tutar){state.defter.unshift({gun:state.gun,metin,tutar});if(state.defter.length>15)state.defter.pop();}
+window.hesaplaSeferFinans=function(km,odul,yc,ag,om,bak){const yakit=Math.round(km*10.5*yc*(ag||1)),sofor=Math.round(odul*0.12),bakim=bak<35?Math.round(odul*0.35):Math.round(km*2.5),toplamMasraf=yakit+sofor+bakim+(om||0);return {yakit,sofor,bakim,toplamMasraf,netKar:odul-toplamMasraf};};
+function kontratUret(){state.kontratlar=[];const havuz=[...new Set([...state.subeler,...state.filo.filter(t=>!t.hedef).map(t=>t.konum)])];for(let i=0;i<7;i++){const b=havuz[i%havuz.length];let h=Math.ceil(Math.random()*81);if(h===b)h=(b%81)+1;const i1=window.ILLER[b-1],i2=window.ILLER[h-1],km=window.mesafeHesapla(i1,i2),yt=YUK_TIPLERI[Math.floor(Math.random()*YUK_TIPLERI.length)],acil=Math.random()>0.72,odul=Math.round(km*(48+state.itibar*0.35)*yt.c*(acil?1.2:1));state.kontratlar.push({id:Date.now()+i,bas:b,hed:h,km,odul,yuk:yt.ad,agirlik:yt.a,acil});}}
 if(!state.kontratlar.length)kontratUret();
-
-window.kurTycoon3D(il=>{
-  if(!state.subeler.includes(il[0])){
-    if(confirm(il[1]+" ilinde yeni nakliyat şubesi açılsın mı? (45.000 ₺)")){
-      if(state.kasa>=45000){state.kasa-=45000;state.subeler.push(il[0]);state.itibar=Math.min(100,state.itibar+3);kontratUret();toast("🏢 "+il[1]+" Şubesi Açıldı!");cizUI();}
-      else toast("❌ Yetersiz Bakiye! (45.000 ₺ Gerekli)");
-    }
-  }else toast("🏢 "+il[1]+" Şubesi Aktif!");
-});
-
-window.hizDegis=function(){oyunHizi=oyunHizi===1?3:(oyunHizi===3?6:1);document.getElementById("hizMod").innerText=oyunHizi+"x";};
-window.sifirla=function(){if(confirm("Şirket sıfırlansın mı?")){localStorage.removeItem("tn_tycoon_v3");location.reload();}};
+window.kurTycoon3D(il=>{if(!state.subeler.includes(il[0])){if(confirm(il[1]+" şubesi açılsın mı? (45.000 ₺)")){if(state.kasa>=45000){state.kasa-=45000;state.subeler.push(il[0]);state.itibar=Math.min(100,state.itibar+3);kayitEkle("🏢 "+il[1]+" Şubesi",-45000);kontratUret();toast("🏢 "+il[1]+" Şubesi Açıldı!");cizUI();}else toast("❌ Yetersiz Bakiye!");}}else toast("🏢 "+il[1]+" Şubesi Aktif!");});
+window.hizDegis=function(){oyunHizi=oyunHizi===1?2:(oyunHizi===2?4:1);document.getElementById("hizMod").innerText=oyunHizi+"x";};
+window.sifirla=function(){if(confirm("Sıfırlansın mı?")){localStorage.removeItem("tn_tycoon_v4");location.reload();}};
 window.solSekme=function(s,el){solAktif=s;document.querySelectorAll("#leftPanel .tab").forEach(x=>x.classList.remove("active"));el.classList.add("active");cizUI();};
 window.sagSekme=function(s,el){sagAktif=s;document.querySelectorAll("#rightPanel .tab").forEach(x=>x.classList.remove("active"));el.classList.add("active");cizUI();};
-
-window.tirAl=function(mid){
-  const m=window.TIR_MODELLER.find(x=>x.id===mid);
-  if(state.kasa>=m.fiyat){
-    state.kasa-=m.fiyat;
-    const sf=SOFORLER[state.filo.length%SOFORLER.length];
-    state.filo.push({id:Date.now(),ad:m.ad+" #"+(state.filo.length+1),sofor:sf,model:m.id,renk:m.renk,hiz:m.hiz,yakit:m.yakit,konum:state.subeler[0],hedef:null,ilerleme:0,odul:0,yuk:"",toplamKm:0,bakim:100});
-    toast("🚛 "+m.ad+" ve Şoför "+sf+" Filoya Katıldı!");cizUI();
-  }else toast("❌ Yetersiz Bakiye!");
-};
-window.tamirEt=function(tid){
-  const t=state.filo.find(x=>x.id===tid);
-  if(t&&state.kasa>=4000){state.kasa-=4000;t.bakim=100;toast("🔧 "+t.ad+" Bakımı Tamamlandı!");cizUI();}
-};
-window.seferBaslat=function(kid){
-  const k=state.kontratlar.find(x=>x.id===kid);
-  const bosTir=state.filo.find(t=>!t.hedef&&t.konum===k.bas&&t.bakim>20)||state.filo.find(t=>!t.hedef&&t.bakim>20);
-  if(!bosTir){toast("⚠️ Uygun Boş Tır Yok!");return;}
-  bosTir.konum=k.bas;bosTir.hedef=k.hed;bosTir.ilerleme=0;bosTir.odul=k.odul;bosTir.yuk=k.yuk;bosTir.toplamKm=k.km;
-  state.kontratlar=state.kontratlar.filter(x=>x.id!==kid);
-  if(state.kontratlar.length<4)kontratUret();
-  toast("🚚 "+bosTir.ad+" ("+bosTir.sofor+") sefere çıktı!");cizUI();
-};
-window.krediAl=function(){state.kasa+=100000;state.kredi+=120000;toast("🏦 100.000 ₺ Ticari Kredi Çekildi!");cizUI();};
-window.krediOde=function(){if(state.kasa>=30000&&state.kredi>0){const od=Math.min(30000,state.kredi);state.kasa-=od;state.kredi-=od;toast("✅ 30.000 ₺ Kredi Borcu Ödendi!");cizUI();}};
-
+window.tirAl=function(mid){const m=window.TIR_MODELLER.find(x=>x.id===mid);if(state.kasa>=m.fiyat){state.kasa-=m.fiyat;const sf=SOFORLER[state.filo.length%SOFORLER.length];state.filo.push({id:Date.now(),ad:m.ad+" #"+(state.filo.length+1),sofor:sf,model:m.id,renk:m.renk,hiz:m.hiz,yakit:m.yakit,konum:state.subeler[0],hedef:null,ilerleme:0,odul:0,yuk:"",agirlik:1,toplamKm:0,bakim:100,olay:"",olayMasraf:0,hizCarp:1,sonKar:0});kayitEkle("🚛 "+m.ad,-m.fiyat);kontratUret();toast("🚛 "+m.ad+" ("+sf+") Alındı!");cizUI();}else toast("❌ Yetersiz Bakiye!");};
+window.tamirEt=function(tid){const t=state.filo.find(x=>x.id===tid),bed=state.subeler.includes(t.konum)?3200:4000;if(t&&state.kasa>=bed){state.kasa-=bed;t.bakim=100;kayitEkle("🔧 "+t.ad+" Bakımı",-bed);toast("🔧 Bakım Tamamlandı!");cizUI();}};
+window.seferBaslat=function(kid){const k=state.kontratlar.find(x=>x.id===kid),bt=state.filo.find(t=>!t.hedef&&t.konum===k.bas&&t.bakim>15)||state.filo.find(t=>!t.hedef&&t.bakim>15);if(!bt){toast("⚠️ Uygun Boş Tır Yok!");return;}bt.konum=k.bas;bt.hedef=k.hed;bt.ilerleme=0;bt.odul=k.odul;bt.yuk=k.yuk;bt.agirlik=k.agirlik;bt.toplamKm=k.km;bt.olay="";bt.olayMasraf=0;bt.hizCarp=1;state.kontratlar=state.kontratlar.filter(x=>x.id!==kid);if(state.kontratlar.length<4)kontratUret();toast("🚚 "+bt.ad+" yola çıktı!");cizUI();};
+window.krediAl=function(){state.kasa+=100000;state.kredi+=115000;kayitEkle("🏦 Kredi Çekildi",100000);toast("🏦 100.000 ₺ Kredi Alındı!");cizUI();};
+window.krediOde=function(){if(state.kasa>=25000&&state.kredi>0){const od=Math.min(25000,state.kredi);state.kasa-=od;state.kredi-=od;kayitEkle("💳 Kredi Ödendi",-od);toast("✅ "+od.toLocaleString()+" ₺ Ödendi!");cizUI();}};
 function cizUI(){
-  document.getElementById("kasa").innerText=Math.round(state.kasa).toLocaleString("tr-TR");
-  document.getElementById("gun").innerText=state.gun;
-  document.getElementById("saat").innerText=String(Math.floor(state.saat)).padStart(2,"0")+":00";
-  document.getElementById("subeSayi").innerText=state.subeler.length;
-  document.getElementById("filoSayi").innerText=state.filo.length;
-  document.getElementById("itibar").innerText=state.itibar;
-
-  let solHtml="";
-  if(solAktif==="filo"){
-    state.filo.forEach(t=>{
-      const k1=window.ILLER[t.konum-1][1],k2=t.hedef?window.ILLER[t.hedef-1][1]:"Garajda";
-      const fin=t.hedef?window.hesaplaSeferFinans(t.toplamKm,t.odul,t.yakit):null;
-      const kalanKm=t.hedef?Math.max(1,Math.round(t.toplamKm*(1-t.ilerleme))):0;
-      const kalanSaat=t.hedef?Math.max(1,Math.round(kalanKm/(78*t.hiz))):0;
-      solHtml+=`<div class="card"><h4><span>${t.ad}</span><span style="color:${t.bakim>40?'#4ade80':'#ef4444'}">%${Math.round(t.bakim)} Kondisyon</span></h4>
-      Şoför: <b>${t.sofor}</b> | Durum: <b style="color:${t.hedef?'#38bdf8':'#94a3b8'}">${t.hedef?'Seferde':'Müsait'}</b><br>
-      Rota: <b>${k1} ➔ ${k2}</b><br>
-      ${t.hedef?`İlerleme: <b>%${Math.round(t.ilerleme*100)}</b> (${kalanKm} km • ~${kalanSaat} sa)<br>Brüt: ${t.odul.toLocaleString()} ₺ | Masraf: -${fin.toplamMasraf.toLocaleString()} ₺ | Net Kâr: <b style="color:#4ade80">+${fin.netKar.toLocaleString()} ₺</b>`:`<span style="color:#94a3b8">Yük borsasından sefer ataması bekleniyor</span>`}
-      ${t.bakim<95?`<button class="btnO" onclick="window.tamirEt(${t.id})">🔧 Bakım Yap (4.000 ₺)</button>`:""}
-      <button class="btnB" onclick="window.surusModuAc(state.filo.find(x=>x.id===${t.id}))">🎮 TIRI KENDİN SÜR (2K PBR 3D)</button></div>`;
-    });
-  }else if(solAktif==="galeri"){
-    window.TIR_MODELLER.forEach(m=>{
-      solHtml+=`<div class="card"><h4><span>${m.ad}</span><span style="color:#4ade80">${m.fiyat.toLocaleString()} ₺</span></h4>
-      Hız: <b>${m.hiz}x</b> | Yakıt: <b>${m.yakit}x</b><button class="btnG" onclick="window.tirAl('${m.id}')">SATIN AL</button></div>`;
-    });
-  }else{
-    solHtml+=`<div class="card"><h4>81 İl Şube Ağı (${state.subeler.length}/81)</h4>Haritadan şehre tıklayarak <b>45.000 ₺</b> karşılığında yeni şube açabilirsiniz.</div>`;
-    state.subeler.forEach(sid=>{const il=window.ILLER[sid-1];solHtml+=`<div class="card">🏢 <b>${String(il[0]).padStart(2,"0")} ${il[1]}</b> (${il[4]})</div>`;});
-  }
-  document.getElementById("solIcerik").innerHTML=solHtml;
-
-  let sagHtml="";
-  if(sagAktif==="borsa"){
-    sagHtml+=`<button class="btnB" style="margin:0" onclick="kontratUret();cizUI()">🔄 Yeni İlanlar Çek</button>`;
-    state.kontratlar.forEach(k=>{
-      const il1=window.ILLER[k.bas-1][1],il2=window.ILLER[k.hed-1][1];
-      const f=window.hesaplaSeferFinans(k.km,k.odul,1.0);
-      sagHtml+=`<div class="card"><h4><span>${il1} ➔ ${il2}</span><span style="color:#4ade80">+${f.netKar.toLocaleString()} ₺ Net</span></h4>
-      Yük: <b>${k.yuk}</b> | Mesafe: <b>${k.km} km</b> (Brüt: ${k.odul.toLocaleString()} ₺)<button class="btnG" onclick="window.seferBaslat(${k.id})">🚚 BOŞ TIRA SEFER VER</button></div>`;
-    });
-  }else{
-    sagHtml+=`<div class="card"><h4>Şirket Finans & Banka</h4>
-    Günlük Sabit Gider: <b style="color:#f87171">-${(state.subeler.length*2200+state.filo.length*1000).toLocaleString()} ₺</b><br>
-    Banka Borcu: <b style="color:#facc15">${state.kredi.toLocaleString()} ₺</b>
-    <button class="btnO" onclick="window.krediAl()">🏦 100.000 ₺ Kredi Çek</button>
-    ${state.kredi>0?`<button class="btnG" onclick="window.krediOde()">💳 30.000 ₺ Borç Öde</button>`:""}</div>`;
-    if(state.ozetler&&state.ozetler.length){
-      sagHtml+=`<div class="card"><h4>Son Tamamlanan Seferler</h4>`+state.ozetler.slice(0,5).map(o=>`<div style="border-top:1px solid #1e293b;padding-top:4px;margin-top:4px;font-size:11.5px">${o}</div>`).join("")+`</div>`;
-    }
-  }
-  document.getElementById("sagIcerik").innerHTML=sagHtml;
-  window.guncelle3DHarita(state.subeler,state.filo);
+  document.getElementById("kasa").innerText=Math.round(state.kasa).toLocaleString("tr-TR");document.getElementById("gun").innerText=state.gun;document.getElementById("saat").innerText=String(Math.floor(state.saat)).padStart(2,"0")+":00";document.getElementById("subeSayi").innerText=state.subeler.length;document.getElementById("filoSayi").innerText=state.filo.length;document.getElementById("itibar").innerText=state.itibar;
+  let sh="";if(solAktif==="filo"){state.filo.forEach(t=>{const k1=window.ILLER[t.konum-1][1],k2=t.hedef?window.ILLER[t.hedef-1][1]:"Müsait",fin=t.hedef?window.hesaplaSeferFinans(t.toplamKm,t.odul,t.yakit,t.agirlik,t.olayMasraf,t.bakim):null,kKm=t.hedef?Math.max(1,Math.round(t.toplamKm*(1-t.ilerleme))):0,kSa=t.hedef?Math.max(1,Math.round(kKm/(80*t.hiz*(t.hizCarp||1)))):0,bed=state.subeler.includes(t.konum)?3200:4000;sh+=`<div class="card"><h4><span>${t.ad}</span><span style="color:${t.bakim>45?'#4ade80':'#ef4444'}">%${Math.round(t.bakim)} Kondisyon</span></h4>Şoför: <b>${t.sofor}</b> | Konum: <b>${k1}</b><br>${t.hedef?`Hedef: <b>${k2}</b> (${t.yuk}) • <b>%${Math.round(t.ilerleme*100)}</b> (${kKm} km • ~${kSa} sa)<br>${t.olay?`<span style="color:#facc15">${t.olay}</span><br>`:""}Brüt: ${t.odul.toLocaleString()} ₺ | Masraf: -${fin.toplamMasraf.toLocaleString()} ₺ | Net: <b style="color:${fin.netKar>=0?'#4ade80':'#ef4444'}">${fin.netKar>=0?'+':''}${fin.netKar.toLocaleString()} ₺</b>`:`Durum: <b style="color:#10b981">Sefer Bekliyor</b> ${t.sonKar?`• Son Kâr: <b style="color:#4ade80">+${t.sonKar.toLocaleString()} ₺</b>`:""}`}${t.bakim<95?`<button class="btnO" onclick="window.tamirEt(${t.id})">🔧 Bakım (${bed.toLocaleString()} ₺)</button>`:""}${window.surusModuAc?`<button class="btnB" onclick="window.surusModuAc(state.filo.find(x=>x.id===${t.id}))">🎮 TIRI KENDİN SÜR (3D)</button>`:""}</div>`;});}
+  else if(solAktif==="galeri"){window.TIR_MODELLER.forEach(m=>{sh+=`<div class="card"><h4><span>${m.ad}</span><span style="color:#4ade80">${m.fiyat.toLocaleString()} ₺</span></h4>Hız: <b>${m.hiz}x</b> | Yakıt: <b>${m.yakit}x</b><button class="btnG" onclick="window.tirAl('${m.id}')">SATIN AL</button></div>`;});}
+  else{sh+=`<div class="card"><h4>81 İl Şubeleri (${state.subeler.length}/81)</h4>Şube illerinde sürekli ilan çıkar ve bakım %20 indirimlidir.</div>`;state.subeler.forEach(s=>{const i=window.ILLER[s-1];sh+=`<div class="card">🏢 <b>${String(i[0]).padStart(2,"0")} ${i[1]}</b> (${i[4]})</div>`;});}
+  document.getElementById("solIcerik").innerHTML=sh;
+  let sg="";if(sagAktif==="borsa"){sg+=`<button class="btnB" style="margin:0" onclick="kontratUret();cizUI()">🔄 Borsayı Yenile</button>`;state.kontratlar.forEach(k=>{const i1=window.ILLER[k.bas-1][1],i2=window.ILLER[k.hed-1][1],f=window.hesaplaSeferFinans(k.km,k.odul,1,k.agirlik,0,100);sg+=`<div class="card"><h4><span>${i1} ➔ ${i2} ${k.acil?'<span style="color:#facc15">[ACİL]</span>':''}</span><span style="color:#4ade80">+${f.netKar.toLocaleString()} ₺ Net</span></h4>Yük: <b>${k.yuk}</b> | <b>${k.km} km</b> (Brüt: ${k.odul.toLocaleString()} ₺)<button class="btnG" onclick="window.seferBaslat(${k.id})">🚚 BOŞ TIRA SEFER VER</button></div>`;});}
+  else{const gg=state.subeler.length*2000+state.filo.length*900;sg+=`<div class="card"><h4>Finans & Banka</h4>Günlük Gider: <b style="color:#f87171">-${gg.toLocaleString()} ₺</b><br>Borç: <b style="color:#facc15">${state.kredi.toLocaleString()} ₺</b><button class="btnO" onclick="window.krediAl()">🏦 100.000 ₺ Kredi Çek</button>${state.kredi>0?`<button class="btnG" onclick="window.krediOde()">💳 25.000 ₺ Öde</button>`:""}</div>`;if(state.defter.length)sg+=`<div class="card"><h4>Kasa Hareketleri</h4>`+state.defter.slice(0,7).map(d=>`<div style="display:flex;justify-content:space-between;border-top:1px solid #1e293b;padding-top:4px;margin-top:4px;font-size:11.5px"><span>G${d.gun}: ${d.metin}</span><b style="color:${d.tutar>=0?'#4ade80':'#f87171'}">${d.tutar>=0?'+':''}${d.tutar.toLocaleString()}₺</b></div>`).join("")+`</div>`;}
+  document.getElementById("sagIcerik").innerHTML=sg;window.guncelle3DHarita(state.subeler,state.filo);
 }
-
-setInterval(()=>{
-  state.saat+=0.25*oyunHizi;
-  if(state.saat>=24){state.saat=0;state.gun++;const gider=state.subeler.length*2200+state.filo.length*1000;state.kasa-=gider;toast("📅 Gün "+state.gun+" | Günlük Gider: -"+gider.toLocaleString()+" ₺");}
-  state.filo.forEach(t=>{
-    if(t.hedef){
-      t.ilerleme+=(0.025*t.hiz*oyunHizi)*(180/t.toplamKm);
-      t.bakim=Math.max(15,t.bakim-0.06*oyunHizi);
-      if(t.ilerleme>=1){
-        const il1=window.ILLER[t.konum-1][1],il2=window.ILLER[t.hedef-1][1];
-        const fin=window.hesaplaSeferFinans(t.toplamKm,t.odul,t.yakit);
-        state.kasa+=fin.netKar;state.konum=t.hedef;t.hedef=null;t.ilerleme=0;state.itibar=Math.min(100,state.itibar+1);
-        const ozet=`✅ <b>${il1}➔${il2}</b> | Brüt: ${t.odul.toLocaleString()}₺ • Masraf: -${fin.toplamMasraf.toLocaleString()}₺ • Net: <b style="color:#4ade80">+${fin.netKar.toLocaleString()}₺</b>`;
-        state.ozetler=state.ozetler||[];state.ozetler.unshift(ozet);
-        toast(`✅ ${t.ad} Teslimat Tamam! Brüt: ${t.odul.toLocaleString()}₺ | Masraf: -${fin.toplamMasraf.toLocaleString()}₺ | Net Kâr: +${fin.netKar.toLocaleString()}₺`);
-      }
-    }
-  });
-  kaydet();cizUI();
-},500);
+setInterval(()=>{state.saat+=0.25*oyunHizi;if(state.saat>=24){state.saat=0;state.gun++;const g=state.subeler.length*2000+state.filo.length*900;state.kasa-=g;kayitEkle("📅 Günlük Gider",-g);}state.filo.forEach(t=>{if(t.hedef){if(!t.olay&&t.ilerleme>0.25&&t.ilerleme<0.75&&Math.random()<0.03*oyunHizi){const ev=YOL_OLAYLARI[Math.floor(Math.random()*YOL_OLAYLARI.length)];t.olay=ev.ad;t.hizCarp=ev.h;t.olayMasraf=(t.olayMasraf||0)+ev.m;}t.ilerleme+=(0.024*t.hiz*(t.hizCarp||1)*oyunHizi)*(180/t.toplamKm);t.bakim=Math.max(15,t.bakim-0.055*oyunHizi);if(t.ilerleme>=1){const i1=window.ILLER[t.konum-1][1],i2=window.ILLER[t.hedef-1][1],fin=window.hesaplaSeferFinans(t.toplamKm,t.odul,t.yakit,t.agirlik,t.olayMasraf,t.bakim);state.kasa+=fin.netKar;t.konum=t.hedef;t.hedef=null;t.ilerleme=0;t.sonKar=fin.netKar;t.olay="";t.hizCarp=1;state.itibar=Math.min(100,state.itibar+(fin.netKar>0?1:-2));kayitEkle(`🚚 ${i1}➔${i2} Net Kâr`,fin.netKar);kontratUret();toast(`✅ ${i1}➔${i2} Tamam! Net: ${fin.netKar>=0?'+':''}${fin.netKar.toLocaleString()}₺`);}}});kaydet();cizUI();},500);
 cizUI();
