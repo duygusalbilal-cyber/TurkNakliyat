@@ -57,7 +57,7 @@
   [-1.5,1.5].forEach(x=>{const ay=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.78,0.26),koyu);ay.position.set(x,2.45,4.9);truck.add(ay);const eg=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,3.9),krom);eg.position.set(x*0.88,2.45,2.32);truck.add(eg);const dp=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,1.8,16),krom);dp.rotation.x=Math.PI/2;dp.position.set(x*0.8,0.85,1.7);truck.add(dp);});
 
   const dCan=document.createElement("canvas");dCan.width=512;dCan.height=256;const dx=dCan.getContext("2d");dx.fillStyle="#f8fafc";dx.fillRect(0,0,512,256);dx.fillStyle="#dc2626";dx.fillRect(0,95,512,65);dx.fillStyle="#fff";dx.font="bold 44px sans-serif";dx.textAlign="center";dx.fillText("TÜRK NAKLİYAT",256,142);
-  const dorse=tirObj.dorse==="tanker"?new THREE.Mesh(new THREE.CylinderGeometry(1.48,1.48,9.4,32),new THREE.MeshStandardMaterial({color:0xf1f5f9,metalness:0.92,roughness:0.1})):new THREE.Mesh(new THREE.BoxGeometry(2.84,3.62,9.4),new THREE.MeshStandardMaterial({map:tirObj.dorse==="frigo"?new THREE.CanvasTexture(dCan):null,color:tirObj.dorse==="konteyner"?0x1d4ed8:(tirObj.dorse==="tenteli"?0x475569:0xf8fafc),roughness:0.25,metalness:0.2}));if(tirObj.dorse==="tanker")dorse.rotation.x=Math.PI/2;dorse.position.set(0,2.38,-2.5);dorse.castShadow=true;truck.add(dorse);
+  const dorse=new THREE.Mesh(new THREE.BoxGeometry(2.84,3.62,9.4),new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:0.25}));dorse.position.set(0,2.38,-2.5);dorse.castShadow=true;truck.add(dorse);
   const kapiCer=new THREE.Mesh(new THREE.BoxGeometry(2.88,3.66,0.14),koyu);kapiCer.position.set(0,2.38,-7.22);truck.add(kapiCer);
   [-0.55,0.55].forEach(kx=>{const kl=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,3.3),krom);kl.position.set(kx,2.38,-7.3);truck.add(kl);});
   const aTampon=new THREE.Mesh(new THREE.BoxGeometry(2.76,0.28,0.22),koyu);aTampon.position.set(0,0.62,-7.28);truck.add(aTampon);
@@ -98,5 +98,6 @@ else{cam.position.set(truck.position.x-1.6,5.8,-13.2);cam.lookAt(truck.position.
 rnd.render(scn,cam);
 }drvLoop();
 };
+
 
 
