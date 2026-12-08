@@ -24,21 +24,25 @@
 <script>
 const S={m:500000,lv:1,xp:0,h:8,min:0,s:1,bst:1,bsec:0,plots:[{id:'gas',n:'Akaryakıt İstasyonu',c:160000,ok:0,x:11,z:4,d:'+4.500₺/saat pasif gelir'},{id:'port',n:'Konteyner Terminali',c:240000,ok:0,x:11,z:-7,d:'+%35 navlun bonusu'},{id:'park',n:'Geniş Filo Garajı',c:180000,ok:0,x:-11,z:4,d:'Filo kapasitesi 10 araç'},{id:'heli',n:'VIP Helikopter Pisti',c:350000,ok:0,x:0,z:-13,d:'+8.000₺/saat prestij'}],tk:[{id:1,p:'34 ANL 01',md:'Ford F-Max 500',hp:98,st:0,col:0xef4444,m:null},{id:2,p:'06 LOJ 34',md:'Mercedes Actros',hp:92,st:0,col:0x0284c7,m:null}],br:[{n:'İstanbul Merkez',ok:1,c:0,inc:2000},{n:'Ankara Kazan',ok:0,c:200000,inc:4500},{n:'İzmir Liman',ok:0,c:250000,inc:6000},{n:'Mersin Serbest Bölge',ok:0,c:280000,inc:7500}],tr:[],jobs:[]};
 const CITIES=['İstanbul','Ankara','İzmir','Bursa','Antalya','Mersin','Gaziantep','Konya','Samsun','Edirne'],CARGOS=['Otomotiv','Soğuk Zincir Gıda','Tekstil','Elektronik','İlaç & Medikal','E-Ticaret'],DLR=[{md:'Ford F-Max 500',p:190000,col:0xef4444},{md:'Actros 1848',p:260000,col:0x0284c7},{md:'Scania R500',p:330000,col:0x16a34a}];
-const sc=new THREE.Scene();sc.background=new THREE.Color(0x7dd3fc);sc.fog=new THREE.Fog(0x7dd3fc,60,140);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x7dd3fc);sc.fog=new THREE.Fog(0x7dd3fc,65,150);
 const asp=innerWidth/innerHeight,D=20,cam=new THREE.OrthographicCamera(-D*asp,D*asp,D,-D,1,200);cam.position.set(28,28,28);cam.lookAt(0,0,0);
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;document.body.appendChild(ren.domElement);
-sc.add(new THREE.HemisphereLight(0xffffff,0x4ade80,1.1));const sun=new THREE.DirectionalLight(0xfffbeb,.95);sun.position.set(25,40,20);sun.castShadow=true;sc.add(sun);
+sc.add(new THREE.HemisphereLight(0xffffff,0x4ade80,1.15));const sun=new THREE.DirectionalLight(0xfffbeb,.9);sun.position.set(25,40,20);sun.castShadow=true;sc.add(sun);
 const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);return m};
 bx(160,.5,160,0x4ade80,0,-.5,0);bx(32,.12,26,0xe2e8f0,0,0,-2);bx(160,.16,5,0x334155,0,0,13);bx(4.6,.16,14,0x334155,0,0,5);
 for(let i=-40;i<=40;i+=3.5)bx(1.6,.18,.22,0xfacc15,i,0,13);
+// Ana Terminal Binası, Kemerli Çatı, Pencereler ve Çam Ağaçları
+bx(11,4.5,6,0xffffff,0,0,-8);const arch=new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.1,11.4,24,1,false,0,Math.PI),new THREE.MeshStandardMaterial({color:0x0284c7}));arch.rotation.z=Math.PI/2;arch.rotation.y=Math.PI/2;arch.position.set(0,4.5,-8);sc.add(arch);
+for(let wx=-4;wx<=4;wx+=1.6)bx(1.1,1.6,.2,0x38bdf8,wx,1.5,-4.95);bx(6.5,1,.3,0xf97316,0,3.6,-4.85);
+[[-15,-12],[-12,-14],[12,-14],[15,-12],[-17,8],[17,8],[-14,18],[14,18]].forEach(p=>{bx(.35,1.4,.35,0x78350f,p[0],0,p[1]);const c1=new THREE.Mesh(new THREE.ConeGeometry(1.5,2.5,12),new THREE.MeshStandardMaterial({color:0x15803d}));c1.position.set(p[0],2.3,p[1]);sc.add(c1)});
 const pMesh={};S.plots.forEach(p=>{pMesh[p.id]=bx(6,.2,5,0x22c55e,p.x,0,p.z)});
 function truck3D(col,x,z,ry=0){const g=new THREE.Group(),add=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));m.position.set(px,py,pz);m.castShadow=true;g.add(m)};add(1.4,1.6,3.4,0xffffff,0,1.2,-1);add(1.44,.4,3.42,col,0,1.75,-1);add(1.35,1.5,1.3,col,0,1.15,1.45);add(1.2,.6,.15,0xbae6fd,0,1.45,2.08);g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);return g}
 function syncFleet(){const slots=[[-6,1.5],[-3,1.5],[3,1.5],[6,1.5],[-6,-2],[6,-2],[-9,1.5],[9,1.5]];S.tk.forEach((t,i)=>{if(!t.m)t.m=truck3D(t.col,slots[i%8][0],slots[i%8][1],0);t.m.visible=!t.st})}syncFleet();
 const roadTk=[truck3D(0xf97316,-25,12,Math.PI/2),truck3D(0x8b5cf6,25,14,-Math.PI/2)];
-const draco=new THREE.DRACOLoader();draco.setDecoderPath('draco/');
-const loader=new THREE.GLTFLoader();loader.setDRACOLoader(draco);const mixers=[],workerGlb=[];
-loader.load('models/city.glb',g=>{const ct=g.scene;ct.scale.set(.055,.055,.055);ct.position.set(0,10.5,-8);sc.add(ct);const mx=new THREE.AnimationMixer(ct);if(g.animations[0])mx.clipAction(g.animations[0]).play();mixers.push(mx)});
-loader.load('models/bird.glb',g=>{const b=g.scene;b.scale.set(.04,.04,.04);b.position.set(0,12,0);sc.add(b);const mx=new THREE.AnimationMixer(b);if(g.animations[0])mx.clipAction(g.animations[0]).play();mixers.push(mx)});loader.load('models/bird.glb',g=>{const b=g.scene;b.scale.set(.04,.04,.04);b.position.set(0,11,0);sc.add(b);const mx=new THREE.AnimationMixer(b);if(g.animations[0])mx.clipAction(g.animations[0]).play();mixers.push(mx)});loader.load('models/worker.glb',g=>{[[-1.8,5],[1.8,2]].forEach((pos,idx)=>{const w=g.scene.clone();w.scale.set(1.2,1.2,1.2);w.position.set(pos[0],0,pos[1]);sc.add(w);const mx=new THREE.AnimationMixer(w);if(g.animations[1])mx.clipAction(g.animations[1]).play();mixers.push(mx);workerGlb.push({m:w,z:pos[1],dz:idx?1:-1})})});
+const loader=new THREE.GLTFLoader(),mixers=[],workerGlb=[];
+loader.load('models/worker.glb',g=>{[[-1.8,5],[1.8,2]].forEach((pos,idx)=>{const w=g.scene.clone();w.scale.set(1.3,1.3,1.3);w.position.set(pos[0],0,pos[1]);sc.add(w);const mx=new THREE.AnimationMixer(w);if(g.animations[1])mx.clipAction(g.animations[1]).play();mixers.push(mx);workerGlb.push({m:w,z:pos[1],dz:idx?1:-1})})});
+loader.load('models/forklift.glb',g=>{const r=g.scene;r.scale.set(.5,.5,.5);r.position.set(7.5,0,1.5);sc.add(r);const mx=new THREE.AnimationMixer(r);if(g.animations[2])mx.clipAction(g.animations[2]).play();mixers.push(mx)});
+loader.load('models/bird.glb',g=>{const b=g.scene;b.scale.set(.04,.04,.04);b.position.set(-4,11,-2);sc.add(b);const mx=new THREE.AnimationMixer(b);if(g.animations[0])mx.clipAction(g.animations[0]).play();mixers.push(mx)});
 function pop(txt){const e=document.createElement('div');e.className='fly';e.innerText=txt;e.style.left=(innerWidth/2-60)+'px';e.style.top=(innerHeight/2)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1300)}
 function genJobs(){S.jobs=[];for(let i=0;i<7;i++){const f=CITIES[Math.floor(Math.random()*CITIES.length)];let t=CITIES[Math.floor(Math.random()*CITIES.length)];if(t===f)t='Ankara';const km=340+Math.floor(Math.random()*850),cg=CARGOS[Math.floor(Math.random()*CARGOS.length)],mult=(S.plots.find(p=>p.id==='port').ok?1.35:1)*S.bst;S.jobs.push({f,t,km,cg,pay:Math.round(km*(75+S.lv*5)*mult)})}}genJobs();
 function spd(v,e){S.s=v;document.querySelectorAll('.spd button').forEach(b=>b.classList.remove('act'));e.classList.add('act')}
@@ -53,7 +57,3 @@ setInterval(()=>{if(!S.s)return;if(S.bsec>0){S.bsec-=.1;if(S.bsec<=0)S.bst=1}S.m
 let dr=0,lx=0,ly=0;ren.domElement.onmousedown=e=>{dr=1;lx=e.clientX;ly=e.clientY};onmouseup=()=>dr=0;onmousemove=e=>{if(dr){cam.position.x-=(e.clientX-lx)*.045;cam.position.z+=(e.clientX-lx)*.045;cam.position.y+=(e.clientY-ly)*.045;lx=e.clientX;ly=e.clientY}};ren.domElement.onwheel=e=>{cam.zoom=Math.min(2.2,Math.max(.55,cam.zoom-e.deltaY*.001));cam.updateProjectionMatrix()};
 const clk=new THREE.Clock();function anim(){requestAnimationFrame(anim);const dt=clk.getDelta()*S.s;mixers.forEach(m=>m.update(dt));if(S.s>0){roadTk[0].position.x+=.09*S.s;if(roadTk[0].position.x>32)roadTk[0].position.x=-32;roadTk[1].position.x-=.08*S.s;if(roadTk[1].position.x<-32)roadTk[1].position.x=32;workerGlb.forEach(w=>{w.z+=.025*w.dz*S.s;if(w.z>8||w.z<1){w.dz*=-1;w.m.rotation.y=w.dz>0?0:Math.PI}w.m.position.z=w.z})}ren.render(sc,cam)}anim();
 </script></body></html>
-
-
-
-
