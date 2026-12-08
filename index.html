@@ -58,3 +58,4 @@ let dr=0,lx=0,ly=0;ren.domElement.onmousedown=e=>{dr=1;lx=e.clientX;ly=e.clientY
 const clk=new THREE.Clock();function anim(){requestAnimationFrame(anim);const dt=clk.getDelta()*S.s;mixers.forEach(m=>m.update(dt));if(S.s>0){roadTk[0].position.x+=.09*S.s;if(roadTk[0].position.x>32)roadTk[0].position.x=-32;roadTk[1].position.x-=.08*S.s;if(roadTk[1].position.x<-32)roadTk[1].position.x=32;workerGlb.forEach(w=>{w.z+=.025*w.dz*S.s;if(w.z>8||w.z<1){w.dz*=-1;w.m.rotation.y=w.dz>0?0:Math.PI}w.m.position.z=w.z})}ren.render(sc,cam)}anim();
 </script></body></html>
 
+
