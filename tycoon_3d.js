@@ -59,5 +59,18 @@
   renderer.domElement.onmousedown=e=>{drag=true;px=e.clientX;py=e.clientY;};window.onmouseup=()=>drag=false;
   window.onmousemove=e=>{if(!drag)return;if(e.buttons===2)camAci-=(e.clientX-px)*0.008;else{panX=Math.max(-30,Math.min(35,panX-(e.clientX-px)*0.06));panZ=Math.max(-20,Math.min(30,panZ-(e.clientY-py)*0.06));}px=e.clientX;py=e.clientY;};
   renderer.domElement.oncontextmenu=e=>e.preventDefault();renderer.domElement.onwheel=e=>{camDist=Math.max(22,Math.min(80,camDist+e.deltaY*0.03));};
-  function anim(){requestAnimationFrame(anim);camera.position.set(panX+Math.sin(camAci)*camDist,camDist*0.76,panZ+Math.cos(camAci)*camDist);camera.lookAt(panX,0,panZ);renderer.render(scene,camera);}anim();
+    let molaTimer=0;
+  function anim(){
+    requestAnimationFrame(anim);
+    molaTimer+=0.015;
+    personelG.children.forEach((pg,idx)=>{
+      const faz=(molaTimer+idx*1.7)%12;
+      if(faz>8.5&&faz<10.5){pg.position.x+=( -30 - pg.position.x)*0.04;pg.position.z+=( 4 - pg.position.z)*0.04;}
+      else if(faz>=10.5){pg.position.x+=( -16 - pg.position.x)*0.04;pg.position.z+=( 8.5 - pg.position.z)*0.04;}
+      else{const pt=masaNoktalar[idx%masaNoktalar.length];pg.position.x+=(pt[0]-pg.position.x)*0.05;pg.position.z+=((pt[2]+0.8)-pg.position.z)*0.05;}
+    });
+    camera.position.set(panX+Math.sin(camAci)*camDist,camDist*0.76,panZ+Math.cos(camAci)*camDist);
+    camera.lookAt(panX,0,panZ);renderer.render(scene,camera);
+  }anim();
 };
+
