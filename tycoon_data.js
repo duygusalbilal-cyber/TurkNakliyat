@@ -26,3 +26,24 @@ window.mesafeHesapla=function(il1,il2){
   const dx=(il2[2]-il1[2])*85,dy=(il2[3]-il1[3])*111;
   return Math.max(60,Math.round(Math.hypot(dx,dy)*1.22));
 };
+window.LIMAN_ILLER=[1,7,10,16,17,28,31,33,34,35,41,48,52,53,55,57,59,61,67,74,77];
+window.SANAYI_ILLER=[6,11,16,20,26,27,34,35,38,41,42,43,45,54,59,68,71,78,81];
+window.SEKTOR_YUKLER={
+  liman:[{ad:"İthalat Konteyneri",c:1.38,a:1.15},{ad:"İhracat Kargosu",c:1.34,a:1.10},{ad:"Gümrüklü Elektronik",c:1.42,a:1.05}],
+  sanayi:[{ad:"Otomotiv Yedek Parça",c:1.28,a:1.12},{ad:"Ağır Sanayi Makinesi",c:1.36,a:1.28},{ad:"Demir Çelik Bobin",c:1.30,a:1.25}],
+  tarim:[{ad:"Soğuk Zincir Gıda (Frigo)",c:1.32,a:1.08},{ad:"Yaş Sebze & Meyve",c:1.24,a:1.02},{ad:"Tahıl & Bakliyat",c:1.16,a:1.15}]
+};
+window.SOFOR_HAVUZU=[
+  {ad:"Ahmet Yılmaz",yetenek:"Eco Sürüş",yakitBonus:0.88,hizBonus:1.00,hasarKoruma:1.0},
+  {ad:"Mehmet Kaya",yetenek:"Ekspres Pilot",yakitBonus:1.06,hizBonus:1.18,hasarKoruma:0.95},
+  {ad:"Mustafa Demir",yetenek:"Hassas Kargo",yakitBonus:0.96,hizBonus:1.02,hasarKoruma:1.25},
+  {ad:"Hasan Çelik",yetenek:"Uzun Yol Ustası",yakitBonus:0.92,hizBonus:1.10,hasarKoruma:1.10},
+  {ad:"Ali Şahin",yetenek:"Gece Kuşu",yakitBonus:0.95,hizBonus:1.14,hasarKoruma:1.05},
+  {ad:"Emre Aydın",yetenek:"Ağır Nakliyat",yakitBonus:0.90,hizBonus:1.05,hasarKoruma:1.20}
+];
+window.DORSE_TIPLERI=[
+  {id:"frigo",ad:"Frigo (Soğuk Hava)",carpan:1.20},
+  {id:"konteyner",ad:"40ft Konteyner",carpan:1.28},
+  {id:"tanker",ad:"Akaryakıt Tankeri",carpan:1.32},
+  {id:"tenteli",ad:"Standart Tenteli",carpan:1.05}
+];
