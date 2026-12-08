@@ -1,14 +1,40 @@
-﻿<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Türk Nakliyat 3D - ETS Edition</title>
-<style>*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;background:#050811;font-family:'Segoe UI',sans-serif;color:#f8fafc}.p{position:fixed;background:linear-gradient(145deg,rgba(10,15,28,0.92),rgba(20,30,50,0.86));backdrop-filter:blur(10px);padding:12px;border-radius:12px;font-size:12.5px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,0.65)}#hud{top:12px;left:12px;border:1px solid rgba(16,185,129,0.55);width:365px}#menu{top:12px;right:12px;border:1px solid rgba(56,189,248,0.55);width:265px}#garaj{bottom:12px;right:12px;border:1px solid rgba(245,158,11,0.55);width:265px}#nav{bottom:12px;left:12px;border:1px solid rgba(168,85,247,0.55);width:270px}#uyari{position:fixed;top:14%;left:50%;transform:translateX(-50%);background:rgba(9,13,22,0.95);padding:12px 26px;border-radius:10px;border:2px solid #facc15;font-weight:bold;font-size:15px;display:none;z-index:30}button,select{padding:7px;margin-top:5px;width:100%;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:12px}.g{background:#10b981;color:#022c22}.o{background:#f59e0b;color:#271300}.b{background:#0ea5e9;color:#fff}.s{background:#334155;color:#fff}.st{display:inline-block;background:rgba(0,0,0,0.45);padding:2px 7px;border-radius:5px;margin:2px 0;font-weight:bold;color:#38bdf8}.row{display:flex;gap:5px}</style>
-<script src="three.min.js"></script><script src="ets_world.js?v=10"></script><script src="ets_truck.js?v=10"></script></head><body>
-<div id="hud" class="p"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><b style="color:#10b981;font-size:14px">🚛 TÜRK NAKLİYAT ETS 3D</b><span class="st" id="saatGoster">12:00 ☀️</span></div>Hız: <span class="st"><span id="hiz">0</span>/<span id="maxHiz">135</span> km/s</span> Vites: <span class="st" id="vites">N</span> Devir: <span class="st"><span id="rpm">800</span></span><br>Mazot: <span class="st">%<span id="mazot">100</span></span> Bakiye: <span class="st" style="color:#4ade80"><span id="para">50000</span> TL</span><br>Konum: <span class="st" id="sehir">34 İstanbul</span> Filo: <span class="st"><span id="soforSayi">1</span> Şoför (+<span id="pasifGelir">0</span> TL/dk)</span><br>Görev: <span id="yuk" style="color:#facc15">Boş</span> ➔ <span id="hedef" style="color:#facc15">Yok</span> (<span id="mesafe">0</span> km)<br><div style="font-size:11px;color:#94a3b8;margin-top:4px">W-S: Gaz/Fren | A-D: Yön | C: 4 Kamera | L: Far | H: Korna | E: Benzin</div></div>
-<div id="nav" class="p"><div style="display:flex;justify-content:space-between"><b>🗺️ TÜRKİYE GPS & RADAR</b><span id="havaBilgi" style="color:#38bdf8">Açık</span></div><canvas id="mini" width="242" height="92" style="background:#071120;border-radius:8px;margin-top:5px;border:1px solid #1e293b"></canvas></div>
-<div id="menu" class="p"><b>📦 81 İL NAKLİYAT & ATMOSFER</b><select id="sehirSec"></select><button class="g" onclick="isAl()">YÜKÜ AL VE YOLA ÇIK</button><div class="row"><button class="b" onclick="kamMod=(kamMod+1)%4">🎥 KAMERA (C)</button><button class="s" onclick="havaDegis()">🌦️ HAVA/ZAMAN</button></div><button class="o" onclick="soforAl()">👨‍✈️ ŞOFÖR & TIR AL (15.000 TL)</button></div>
-<div id="garaj" class="p"><b>🔧 ÇEKİCİ & DORSE GARAJI</b><select id="renkSec" onchange="kupaMat.color.set(this.value)"><option value="#dc2626">Çekici: Ateş Kırmızısı</option><option value="#1d4ed8">Çekici: Gece Mavisi</option><option value="#18181b">Çekici: Mat Siyah</option><option value="#eab308">Çekici: Sarı</option></select><select id="dorseSec" onchange="dorseDegis(this.value)"><option value="frigo">Dorse: Soğuk Hava Frigo (1.2x)</option><option value="tanker">Dorse: Akaryakıt Tankeri (1.4x)</option><option value="konteyner">Dorse: İhracat Konteyneri (1.6x)</option></select><div class="row"><button class="o" onclick="motorUp()">⚡ MOTOR (+20)</button><button class="g" onclick="korna()">📯 KORNA (H)</button><button class="b" onclick="ezanBaslat()">🕌 EZAN</button></div></div>
-<div id="uyari"></div>
-<script src="ets_map.js?v=1"></script><script src="ets_audio_fuel.js?v=1"></script><script src="ets_model.js?v=1"></script><script src="ets_cockpit.js?v=1"></script><script src="ets_main.js?v=14"></script></body></html>
-
-
-
-
-
+﻿<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Türk Nakliyat Tycoon 3D</title>
+<style>
+*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;background:#060b14;font-family:'Segoe UI',sans-serif;color:#f8fafc}
+#topBar{position:fixed;top:0;left:0;right:0;height:54px;background:rgba(10,16,28,0.95);border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:20}
+.kpi{background:#0f172a;border:1px solid #334155;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:bold}
+.kpi span{color:#38bdf8}.money span{color:#4ade80}
+#leftPanel{position:fixed;top:64px;left:12px;bottom:12px;width:330px;background:rgba(10,16,28,0.92);border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:15;overflow-y:auto}
+#rightPanel{position:fixed;top:64px;right:12px;bottom:12px;width:340px;background:rgba(10,16,28,0.92);border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:15;overflow-y:auto}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:9px;padding:10px;font-size:12.5px}
+.card h4{margin:0 0 6px 0;color:#38bdf8;font-size:13.5px;display:flex;justify-content:space-between}
+button,select{width:100%;padding:7px;margin-top:5px;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:12px}
+.btnG{background:#10b981;color:#022c22}.btnB{background:#0ea5e9;color:#fff}.btnO{background:#f59e0b;color:#1c0d00}.btnR{background:#ef4444;color:#fff}
+.tabs{display:flex;gap:4px}.tab{flex:1;background:#1e293b;color:#94a3b8;padding:6px;border-radius:6px;text-align:center;cursor:pointer;font-size:12px;font-weight:bold}.tab.active{background:#0ea5e9;color:#fff}
+#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#0f172a;border:2px solid #facc15;padding:10px 22px;border-radius:8px;font-weight:bold;font-size:13.5px;display:none;z-index:50}
+</style>
+<script src="three.min.js"></script><script src="tycoon_data.js"></script><script src="tycoon_3d.js"></script></head><body>
+<div id="topBar">
+  <div style="font-size:16px;font-weight:bold;color:#10b981">🚛 TÜRK NAKLİYAT TYCOON 3D</div>
+  <div style="display:flex;gap:10px">
+    <div class="kpi money">Kasa: <span id="kasa">150.000</span> ₺</div>
+    <div class="kpi">Gün: <span id="gun">1</span> | Saat: <span id="saat">08:00</span></div>
+    <div class="kpi">Şube: <span id="subeSayi">1</span>/81</div>
+    <div class="kpi">Filo: <span id="filoSayi">1</span> Tır</div>
+    <div class="kpi">İtibar: %<span id="itibar">50</span></div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="btnB" style="width:auto;margin:0;padding:6px 12px" onclick="window.hizDegis()">Hız: <span id="hizMod">1x</span></button>
+    <button class="btnR" style="width:auto;margin:0;padding:6px 10px" onclick="window.sifirla()">Sıfırla</button>
+  </div>
+</div>
+<div id="leftPanel">
+  <div class="tabs"><div class="tab active" onclick="window.solSekme('filo',this)">🚛 Filo & Sefer</div><div class="tab" onclick="window.solSekme('galeri',this)">🏪 Tır Galerisi</div><div class="tab" onclick="window.solSekme('sube',this)">🏢 81 İl Şube</div></div>
+  <div id="solIcerik"></div>
+</div>
+<div id="rightPanel">
+  <div class="tabs"><div class="tab active" onclick="window.sagSekme('borsa',this)">📦 Yük Borsası</div><div class="tab" onclick="window.sagSekme('finans',this)">📊 Finans & Banka</div></div>
+  <div id="sagIcerik"></div>
+</div>
+<div id="toast"></div>
+<script src="tycoon_engine.js"></script></body></html>
