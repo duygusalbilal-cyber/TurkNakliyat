@@ -160,7 +160,7 @@ window.kurEtsSahnesi = function(scene, renderer, cimenTex) {
         });
         const cali = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 1), new THREE.MeshStandardMaterial({color:0x3f6212, roughness:0.9}));
         cali.position.set(yon * -2.2, 0.8, 1.5); ag.add(cali);
-        ag.position.set(yon * (20 + (i % 5) * 4.5), -0.2, 0); sg.add(ag);
+        ag.position.set(yon * (24 + (i % 4) * 5), -0.2, 0); sg.add(ag);
       });
     }
 
@@ -173,7 +173,7 @@ window.kurEtsSahnesi = function(scene, renderer, cimenTex) {
         ana.position.y = bh/2 - 1; ana.castShadow = true; bg.add(ana);
         const catiKule = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.6, 4.5, 9), new THREE.MeshStandardMaterial({map:binaTex, color:0x94a3b8, roughness:0.35}));
         catiKule.position.y = bh + 1.2; bg.add(catiKule);
-        bg.position.set(yon * (42 + (i % 4) * 7), 0, 0); sg.add(bg);
+        bg.position.set(yon * (54 + (i % 3) * 8), 0, 0); sg.add(bg);
       });
     }
     if (i === 70 || i === 145) {
@@ -192,3 +192,4 @@ window.kurEtsSahnesi = function(scene, renderer, cimenTex) {
   window.asfaltMatRef = asfaltMat;
   return segmentler;
 };
+

@@ -68,11 +68,9 @@ window.guncelleEtsFizikVeKamera = function(params) {
     camera.position.lerp(new THREE.Vector3(dunyaX + 12.0, tir.position.y + 8.5, -10.0), 0.12);
     camera.lookAt(dunyaX, tir.position.y + 2.2, 5.0);
   } else {
-    const hizUzaklik = -13.0 - Math.abs(hiz) * 1.5;
-    const hedefCamX = dunyaX - direksiyon * 2.5 - (ilerideX - yolX) * 0.28;
-    const hedefCamY = tir.position.y + 6.1 - egimPitch * 8.5;
-    camera.position.lerp(new THREE.Vector3(hedefCamX, hedefCamY, hizUzaklik), 0.13);
+    const pArka=window.yolNoktaAl(yolMesafe-10);camera.position.set(pArka.x+tir.position.x-yolX,pArka.y+5.4,-9.5);
     camera.lookAt(dunyaX + (ilerideX - yolX) * 0.7, tir.position.y + 2.35 + (ilerideY - yolY) * 0.85, 19);
   }
 };
+
 
